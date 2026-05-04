@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hefe-Rechner — Neapolitanischer Teig</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --bg-card: #161618;
+    --bg-input: #1c1c1f;
+    --bg-active: #1e1e24;
+    --border: #2a2a30;
+    --border-focus: #4a4a58;
+    --text: #f0f0f2;
+    --text-muted: #7a7a88;
+    --text-dim: #4a4a58;
+    --accent: #c8a96e;
+    --accent-dim: #7a6540;
+    --accent-glow: rgba(200, 169, 110, 0.08);
+    --red: #e05555;
+    --green: #5cc87a;
+    --blue: #5594e0;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --dt-card-bg: #0f0f14;
+    --dt-card-border: #252535;
+    --info-box-bg: #0f1218;
+    --info-box-border: #1e2530;
+    --pre-dough-bg: #12120f;
+    --pre-dough-border: #2a2a1a;
+    --transition-theme: background 0.25s, color 0.25s, border-color 0.25s;
+  }
+
+  html.light {
+    --bg: #f5f4f0;
+    --bg-card: #ffffff;
+    --bg-input: #f0efe9;
+    --bg-active: #ece9e0;
+    --border: #ddd9ce;
+    --border-focus: #b8b0a0;
+    --text: #1a1814;
+    --text-muted: #7a6e5f;
+    --text-dim: #b8b0a0;
+    --accent: #9a7040;
+    --accent-dim: #c8a96e;
+    --accent-glow: rgba(154, 112, 64, 0.08);
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2471a3;
+    --dt-card-bg: #eeecea;
+    --dt-card-border: #ddd9ce;
+    --info-box-bg: #eef2f7;
+    --info-box-border: #ccd6e0;
+    --pre-dough-bg: #fdfbf5;
+    --pre-dough-border: #e8e0c8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    line-height: 1.5;
+    transition: var(--transition-theme);
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 128px;
+    isolation: auto;
+  }
+
+  .wrap { max-width: 820px; margin: 0 auto; position: relative; }
+
+  header { margin-bottom: 2.5rem; }
+  .header-text { }
+  .logo { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; }
+  h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.4rem; font-family: 'DM Mono', monospace; font-weight: 300; }
+
+  /* MODE TABS */
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 2rem; }
+  .tab {
+    flex: 1; padding: 0.75rem 1rem; border: 1px solid var(--border);
+    background: var(--bg-card); border-radius: var(--radius); cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 600;
+    color: var(--text-muted); text-align: center; transition: all 0.2s; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tab:hover { border-color: var(--border-focus); color: var(--text); }
+  .tab.active { border-color: var(--accent-dim); background: var(--accent-glow); color: var(--accent); }
+  .tab .mode-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+  .tab .mode-label { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  /* INPUTS */
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label { font-size: 0.72rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+  .field label em { color: var(--text-dim); font-style: normal; }
+
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.65rem 3rem 0.65rem 0.9rem;
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 1rem; font-weight: 400;
+    outline: none; transition: border-color 0.2s;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .input-wrap input::-webkit-outer-spin-button,
+  .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .input-wrap input:focus { border-color: var(--border-focus); }
+  .input-wrap input:hover { border-color: var(--border-focus); }
+  .unit {
+    position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+    font-size: 0.7rem; color: var(--text-dim); font-family: 'DM Mono', monospace; pointer-events: none;
+  }
+
+  /* DIVIDER */
+  .section-divider { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0 1rem; }
+  .section-divider span { font-size: 0.68rem; color: var(--text-dim); font-family: 'DM Mono', monospace; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.1em; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* DATETIME CARD */
+  .datetime-card { background: var(--dt-card-bg); border-color: var(--dt-card-border); }
+  .datetime-card .card-title { color: var(--text-dim); }
+  .dt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; }
+  .dt-now-btn {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-muted); font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    padding: 0.65rem 0.9rem; cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; width: 100%;
+  }
+  .dt-now-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .input-wrap input[type="datetime-local"] { padding-right: 0.9rem; color-scheme: dark; }
+  .input-wrap input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; opacity: 0.5; }
+  .dt-summary {
+    margin-top: 1.1rem; padding: 0.85rem 1rem;
+    background: var(--bg-input); border-radius: var(--radius-sm);
+    display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;
+  }
+  .dt-chip { display: flex; flex-direction: column; gap: 2px; }
+  .dt-chip-label { color: var(--text-dim); font-size: 0.62rem; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+  .dt-chip-value { color: var(--accent); font-size: 0.85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
+  .dt-sep { color: var(--text-dim); font-size: 1rem; align-self: center; margin-top: 10px; }
+  .dt-warning { color: var(--red); font-size: 0.72rem; font-family: 'DM Mono', monospace; }
+  .dt-badge {
+    margin-left: auto; background: var(--accent-glow); border: 1px solid var(--accent-dim);
+    border-radius: 20px; padding: 0.25rem 0.85rem;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent);
+  }
+
+  /* BIGA/POOLISH extra fields */
+  .pre-dough-card { background: var(--pre-dough-bg); border-color: var(--pre-dough-border); }
+  .pre-dough-card .card-title { color: var(--accent-dim); }
+
+  /* RESULT */
+  .result-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .result-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent), var(--accent-dim));
+    opacity: 0.6;
+  }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.25rem; }
+  .result-item { background: var(--bg-active); padding: 1.1rem 1.2rem; }
+  .result-label { font-size: 0.65rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.35rem; }
+  .result-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .result-sub { font-size: 0.68rem; color: var(--text-dim); font-family: 'DM Mono', monospace; margin-top: 0.15rem; }
+
+  .protocol { background: var(--bg-input); border-radius: var(--radius-sm); padding: 1rem 1.2rem; }
+  .protocol-title { font-size: 0.65rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .protocol-step { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 0.5rem; font-size: 0.8rem; }
+  .protocol-step:last-child { margin-bottom: 0; }
+  .step-time { font-family: 'DM Mono', monospace; color: var(--accent); min-width: 120px; font-size: 0.72rem; flex-shrink: 0; }
+  .step-text { color: var(--text-muted); }
+  .step-text strong { color: var(--text); font-weight: 500; }
+
+  /* CALC BUTTON */
+  .calc-btn {
+    width: 100%; margin-top: 1.25rem; padding: 1rem;
+    background: transparent; border: 1px solid var(--accent-dim);
+    border-radius: var(--radius); color: var(--accent);
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .calc-btn:hover { background: var(--accent-glow); border-color: var(--accent); }
+  .calc-btn:active { transform: scale(0.99); }
+
+  /* INFO BOX */
+  .info-box {
+    background: var(--info-box-bg); border: 1px solid var(--info-box-border); border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.75rem;
+    color: var(--text-muted); font-family: 'DM Mono', monospace; line-height: 1.6;
+  }
+  .info-box strong { color: var(--blue); font-weight: 400; }
+
+  /* THEME TOGGLE — außerhalb aller Stacking Contexts */
+  .theme-toggle {
+    position: fixed; top: 1.1rem; right: 1.25rem;
+    z-index: 99999;
+    height: 34px; padding: 0 0.85rem;
+    border-radius: 20px;
+    background: var(--bg-input);
+    border: 1.5px solid var(--accent-dim);
+    cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.75rem; font-family: 'DM Mono', monospace; font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    color: var(--accent); white-space: nowrap;
+    pointer-events: all;
+    isolation: isolate;
+  }
+  .theme-toggle:hover { background: var(--accent-glow); border-color: var(--accent); transform: scale(1.04); }
+  .theme-toggle:active { transform: scale(0.97); }
+  .theme-toggle .toggle-icon { font-size: 0.9rem; line-height: 1; }
+
+  /* WATERMARK */
+  .footer { text-align: center; margin-top: 3rem; font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--text-dim); letter-spacing: 0.08em; }
+
+  @media (max-width: 560px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    h1 { font-size: 1.7rem; }
+    .mode-tabs { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Hell/Dunkel wechseln">
+  <span class="toggle-icon" id="toggle-icon">🌙</span>
+  <span id="toggle-label">Dark</span>
+</button>
+
+<div class="wrap">
+
+  <header>
+    <div class="header-text">
+      <div class="logo">Neapolitanischer Teig</div>
+      <h1>Hefe<span>rechner</span></h1>
+      <div class="subtitle">// Direktteig · Biga · Poolish</div>
+    </div>
+  </header>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="tab active" onclick="setMode('direkt')" id="tab-direkt">
+      <span class="mode-icon">⊙</span>
+      <span class="mode-label">Direktteig</span>
+    </button>
+    <button class="tab" onclick="setMode('biga')" id="tab-biga">
+      <span class="mode-icon">◑</span>
+      <span class="mode-label">Biga</span>
+    </button>
+    <button class="tab" onclick="setMode('poolish')" id="tab-poolish">
+      <span class="mode-icon">◐</span>
+      <span class="mode-label">Poolish</span>
+    </button>
+  </div>
+
+  <!-- DATETIME PLANNER -->
+  <div class="card datetime-card">
+    <div class="card-title">// Zeitplanung</div>
+    <div class="dt-row" style="margin-bottom:1rem">
+      <div class="field">
+        <label>Teig ansetzen <em>(Startzeit)</em></label>
+        <div class="input-wrap">
+          <input type="datetime-local" id="dt-start" oninput="onDtChange()">
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.4rem">
+        <label style="font-size:0.72rem;color:var(--text-dim);font-family:'DM Mono',monospace;letter-spacing:0.05em;">&nbsp;</label>
+        <button class="dt-now-btn" onclick="setNow()">⊙ Jetzt als Startzeit</button>
+      </div>
+    </div>
+    <div class="dt-row">
+      <div class="field">
+        <label>Pizza backen <em>(Zielzeit)</em></label>
+        <div class="input-wrap">
+          <input type="datetime-local" id="dt-end" oninput="onDtChange()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Stückgare <em>(vor Backzeit)</em></label>
+        <div class="input-wrap">
+          <input type="number" id="dt-stueck" value="11" min="1" max="24" step="0.5" oninput="onDtChange()">
+          <span class="unit">h</span>
+        </div>
+      </div>
+    </div>
+    <div class="dt-summary" id="dt-summary" style="display:none">
+      <div class="dt-chip">
+        <span class="dt-chip-label">Gesamtzeit</span>
+        <span class="dt-chip-value" id="dt-total">—</span>
+      </div>
+      <span class="dt-sep">→</span>
+      <div class="dt-chip">
+        <span class="dt-chip-label">Stockgare</span>
+        <span class="dt-chip-value" id="dt-stock-disp">—</span>
+      </div>
+      <span class="dt-sep">+</span>
+      <div class="dt-chip">
+        <span class="dt-chip-label">Stückgare</span>
+        <span class="dt-chip-value" id="dt-stueck-disp">—</span>
+      </div>
+      <div class="dt-badge" id="dt-badge">—</div>
+    </div>
+    <div class="dt-warning" id="dt-warning" style="display:none;margin-top:0.6rem"></div>
+  </div>
+
+  <!-- MAIN PARAMS -->
+  <div class="card">
+    <div class="card-title">// Grundparameter</div>
+    <div class="grid-2" style="margin-bottom:1rem">
+      <div class="field">
+        <label>Mehlmenge <em>(gesamt)</em></label>
+        <div class="input-wrap">
+          <input type="number" id="mehl" value="1000" min="100" max="10000" step="50">
+          <span class="unit">g</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gesamt-Garzeit <em>(auto oder manuell)</em></label>
+        <div class="input-wrap">
+          <input type="number" id="gesamtzeit" value="24" min="4" max="96" step="1">
+          <span class="unit">h</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Stockgare</span></div>
+    <div class="grid-3" style="margin-bottom:1rem">
+      <div class="field" style="grid-column: span 2">
+        <label>Dauer Stockgare</label>
+        <div class="input-wrap">
+          <input type="number" id="stockzeit" value="20" min="1" max="90" step="1">
+          <span class="unit">h</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Temperatur</label>
+        <div class="input-wrap">
+          <input type="number" id="stocktemp" value="4" min="0" max="30" step="0.5">
+          <span class="unit">°C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Stückgare</span></div>
+    <div class="grid-3">
+      <div class="field" style="grid-column: span 2">
+        <label>Dauer Stückgare</label>
+        <div class="input-wrap">
+          <input type="number" id="stueckzeit" value="4" min="1" max="24" step="0.5">
+          <span class="unit">h</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Temperatur</label>
+        <div class="input-wrap">
+          <input type="number" id="stuecktemp" value="20" min="10" max="35" step="0.5">
+          <span class="unit">°C</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIGA/POOLISH EXTRA -->
+  <div class="card pre-dough-card" id="pre-dough-block" style="display:none">
+    <div class="card-title">// Vorteig-Parameter</div>
+    <div class="grid-3" id="pre-dough-fields">
+      <!-- filled by JS -->
+    </div>
+    <div class="info-box" id="pre-dough-info"></div>
+  </div>
+
+  <!-- BUTTON -->
+  <button class="calc-btn" onclick="calculate()">Hefemenge berechnen →</button>
+
+  <!-- RESULT -->
+  <div class="result-card" id="result-card" style="display:none">
+    <div class="card-title">// Ergebnis</div>
+    <div class="result-grid" id="result-grid"></div>
+    <div class="protocol" id="protocol"></div>
+  </div>
+
+  <footer class="footer">neapolitanischer-teig-rechner · lokal · kein internet erforderlich</footer>
+</div>
+
+<script>
+let mode = 'direkt';
+
+function setMode(m) {
+  mode = m;
+  ['direkt','biga','poolish'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t === m);
+  });
+  const block = document.getElementById('pre-dough-block');
+  const fields = document.getElementById('pre-dough-fields');
+  const info = document.getElementById('pre-dough-info');
+  if (m === 'biga') {
+    block.style.display = '';
+    fields.innerHTML = `
+      <div class="field">
+        <label>Biga-Anteil</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-anteil" value="60" min="20" max="100" step="5">
+          <span class="unit">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Biga-Reifezeit</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-zeit" value="16" min="8" max="48" step="1">
+          <span class="unit">h</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Biga-Temperatur</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-temp" value="18" min="10" max="25" step="0.5">
+          <span class="unit">°C</span>
+        </div>
+      </div>`;
+    info.innerHTML = '<strong>Biga</strong> ist ein sehr fester Vorteig (ca. 44–50% Hydration). Die Hefe wird auf Biga- und Hauptteig aufgeteilt. Typischer Anteil: 50–80% des Gesamtmehls.';
+  } else if (m === 'poolish') {
+    block.style.display = '';
+    fields.innerHTML = `
+      <div class="field">
+        <label>Poolish-Anteil</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-anteil" value="30" min="10" max="60" step="5">
+          <span class="unit">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Poolish-Reifezeit</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-zeit" value="12" min="4" max="24" step="1">
+          <span class="unit">h</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Poolish-Temperatur</label>
+        <div class="input-wrap">
+          <input type="number" id="vorteig-temp" value="20" min="15" max="28" step="0.5">
+          <span class="unit">°C</span>
+        </div>
+      </div>`;
+    info.innerHTML = '<strong>Poolish</strong> ist ein flüssiger Vorteig (100% Hydration, gleiche Teile Mehl & Wasser). Typischer Anteil: 20–40% des Gesamtmehls. Poolish gibt dem Teig intensives Aroma und Offenporigkeit.';
+  } else {
+    block.style.display = 'none';
+  }
+  document.getElementById('result-card').style.display = 'none';
+}
+
+/* Fermentationsmodell – kalibriert an 20 realen Backversuchen (Tagebuch).
+   RFI (Relative Fermentation Index) = Summe(h_i * exp(alpha * (T_i - Tref)))
+   Hefe[g/kg Mehl] = C / RFI
+   Parameter: alpha=0.0522, C=44.15, Tref=20°C
+   Genauigkeit: ±10–20% für typische neapolitanische Kaltführungen.
+*/
+const ALPHA = 0.0522;
+const CAL_C = 44.15;
+const TREF = 20;
+function rfiPhase(hours, tempC) {
+  return hours * Math.exp(ALPHA * (tempC - TREF));
+}
+
+function calculate() {
+  const mehl = parseFloat(document.getElementById('mehl').value) || 1000;
+  const stockzeit = parseFloat(document.getElementById('stockzeit').value) || 20;
+  const stocktemp = parseFloat(document.getElementById('stocktemp').value) || 4;
+  const stueckzeit = parseFloat(document.getElementById('stueckzeit').value) || 4;
+  const stuecktemp = parseFloat(document.getElementById('stuecktemp').value) || 20;
+
+  const rfi = rfiPhase(stockzeit, stocktemp) + rfiPhase(stueckzeit, stuecktemp);
+  let hefePer1kg = CAL_C / rfi;
+  hefePer1kg = Math.max(0.1, Math.min(6.0, hefePer1kg));
+  let hefeTotalG = hefePer1kg * (mehl / 1000);
+  let hefeProz = (hefeTotalG / mehl) * 100;
+
+  let result = {};
+  let protocol = [];
+
+  if (mode === 'direkt') {
+    result = {
+      'Frischhefe': { value: hefeTotalG.toFixed(2), unit: 'g', sub: `${hefeProz.toFixed(3)}% vom Mehl` },
+      'Trockenhefe': { value: (hefeTotalG / 3).toFixed(2), unit: 'g', sub: 'Faktor ÷3' },
+      'Instanthefe': { value: (hefeTotalG / 3.5).toFixed(2), unit: 'g', sub: 'Faktor ÷3.5' },
+    };
+    protocol = buildProtocolDirekt(stockzeit, stocktemp, stueckzeit, stuecktemp);
+  } else {
+    const vorteigAnteil = parseFloat(document.getElementById('vorteig-anteil').value) / 100;
+    const vorteigZeit = parseFloat(document.getElementById('vorteig-zeit').value) || 16;
+    const vorteigTemp = parseFloat(document.getElementById('vorteig-temp').value) || 18;
+
+    const mehlVorteig = mehl * vorteigAnteil;
+    const mehlHauptteig = mehl * (1 - vorteigAnteil);
+
+    // Hefe im Vorteig: eigene RFI-Berechnung nur für Vorteigphase
+    const vrfi = rfiPhase(vorteigZeit, vorteigTemp);
+    const vHefePer1kg = Math.max(0.1, Math.min(6.0, (CAL_C * 0.55) / vrfi));
+    const vHefe = vHefePer1kg * (mehlVorteig / 1000);
+
+    // Remaining yeast in main dough
+    const mHefe = Math.max(0, hefeTotalG - vHefe);
+
+    if (mode === 'biga') {
+      const hydBiga = mehlVorteig * 0.46; // ~46% hydration for biga
+      result = {
+        [`Biga-Mehl (${(vorteigAnteil*100).toFixed(0)}%)`]: { value: mehlVorteig.toFixed(1), unit: 'g', sub: 'Vorteig-Mehl' },
+        'Biga-Wasser': { value: hydBiga.toFixed(1), unit: 'g', sub: '46% Hydration' },
+        'Hefe Biga': { value: vHefe.toFixed(2), unit: 'g', sub: `Frischhefe Vorteig` },
+        'Hefe Hauptteig': { value: mHefe.toFixed(2), unit: 'g', sub: 'Frischhefe Rest' },
+        'Hefe gesamt': { value: (vHefe + mHefe).toFixed(2), unit: 'g', sub: `${((vHefe+mHefe)/mehl*100).toFixed(3)}%` },
+      };
+      protocol = buildProtocolBiga(vorteigZeit, vorteigTemp, stockzeit, stocktemp, stueckzeit, stuecktemp);
+    } else {
+      const hydPoolish = mehlVorteig; // 100% hydration
+      result = {
+        [`Poolish-Mehl (${(vorteigAnteil*100).toFixed(0)}%)`]: { value: mehlVorteig.toFixed(1), unit: 'g', sub: 'Vorteig-Mehl' },
+        'Poolish-Wasser': { value: hydPoolish.toFixed(1), unit: 'g', sub: '100% Hydration' },
+        'Hefe Poolish': { value: vHefe.toFixed(2), unit: 'g', sub: 'Frischhefe Vorteig' },
+        'Hefe Hauptteig': { value: mHefe.toFixed(2), unit: 'g', sub: 'Frischhefe Rest' },
+        'Hefe gesamt': { value: (vHefe + mHefe).toFixed(2), unit: 'g', sub: `${((vHefe+mHefe)/mehl*100).toFixed(3)}%` },
+      };
+      protocol = buildProtocolPoolish(vorteigZeit, vorteigTemp, stockzeit, stocktemp, stueckzeit, stuecktemp);
+    }
+  }
+
+  renderResult(result, protocol);
+}
+
+function getTimestamps(stockH, stueckH) {
+  const startVal = document.getElementById('dt-start').value;
+  const endVal = document.getElementById('dt-end').value;
+  if (!startVal || !endVal) return null;
+  const start = new Date(startVal);
+  const end = new Date(endVal);
+  const teiglinge = new Date(end.getTime() - stueckH * 3600000);
+  return { start, teiglinge, end };
+}
+
+function fmtTs(date) {
+  return date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })
+    + ' · ' + date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+
+function buildProtocolDirekt(stockzeit, stocktemp, stueckzeit, stuecktemp) {
+  const ts = getTimestamps(stockzeit, stueckzeit);
+  const gesamtH = stockzeit + stueckzeit;
+  const s = (label, fallback) => ts ? `<span style="color:var(--accent);opacity:0.8">${label}</span>` : fallback;
+  return [
+    { time: ts ? fmtTs(ts.start)       : `T−${gesamtH}h`, text: `<strong>Teig kneten</strong> · Hefe in kaltem Wasser auflösen, alle Zutaten vermengen` },
+    { time: ts ? ''                     : `T−${gesamtH}h`, text: `<strong>Stockgare</strong> · ${stockzeit}h bei ${stocktemp}°C (${stocktemp < 8 ? 'Kühlschrank' : stocktemp < 15 ? 'Keller' : 'Raumtemperatur'})`, hide: !!ts },
+    { time: ts ? fmtTs(ts.teiglinge)   : `T−${stueckzeit}h`, text: `<strong>Aufteilen & Schleifen</strong> · Teiglinge formen` },
+    { time: ts ? ''                     : `T−${stueckzeit}h`, text: `<strong>Stückgare</strong> · ${stueckzeit}h bei ${stuecktemp}°C`, hide: !!ts },
+    { time: ts ? fmtTs(ts.end)         : `T−0`, text: `<strong>Backen</strong> · Ofen auf max. Temperatur (450–500°C Steintemperatur)` },
+  ].filter(s => !s.hide);
+}
+
+function buildProtocolBiga(vz, vt, sz, st, sz2, st2) {
+  const ts = getTimestamps(sz, sz2);
+  if (ts) {
+    const bigaStart = new Date(ts.start.getTime() - vz * 3600000);
+    return [
+      { time: fmtTs(bigaStart),    text: `<strong>Biga ansetzen</strong> · Mehl + Wasser + Hefe grob vermischen (46% Hydration) · ${vz}h bei ${vt}°C` },
+      { time: fmtTs(ts.start),     text: `<strong>Hauptteig</strong> · Reife Biga mit restl. Zutaten + Hefe verarbeiten · dann ${sz}h bei ${st}°C Stockgare` },
+      { time: fmtTs(ts.teiglinge), text: `<strong>Aufteilen & Schleifen</strong> · Teiglinge formen · ${sz2}h Stückgare bei ${st2}°C` },
+      { time: fmtTs(ts.end),       text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
+    ];
+  }
+  const gesamtH = vz + sz + sz2;
+  return [
+    { time: `T−${gesamtH}h`, text: `<strong>Biga ansetzen</strong> · Mehl + Wasser + Hefe grob vermischen, nicht überkneten (46% Hydration)` },
+    { time: `T−${gesamtH}h`, text: `<strong>Biga reifen</strong> · ${vz}h bei ${vt}°C · Oberfläche leicht kuppelförmig wölben` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Reife Biga mit restl. Zutaten + Hefe verarbeiten` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Stockgare</strong> · ${sz}h bei ${st}°C` },
+    { time: `T−${sz2}h`,     text: `<strong>Stückgare</strong> · ${sz2}h bei ${st2}°C` },
+    { time: `T−0`,            text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
+  ];
+}
+
+function buildProtocolPoolish(vz, vt, sz, st, sz2, st2) {
+  const ts = getTimestamps(sz, sz2);
+  if (ts) {
+    const poolishStart = new Date(ts.start.getTime() - vz * 3600000);
+    return [
+      { time: fmtTs(poolishStart), text: `<strong>Poolish ansetzen</strong> · Gleiche Teile Mehl + Wasser + Hefe · ${vz}h bei ${vt}°C` },
+      { time: fmtTs(ts.start),     text: `<strong>Hauptteig</strong> · Gereiften Poolish einarbeiten, Restmehl + Hefe + Salz · dann ${sz}h bei ${st}°C Stockgare` },
+      { time: fmtTs(ts.teiglinge), text: `<strong>Aufteilen & Schleifen</strong> · Teiglinge formen · ${sz2}h Stückgare bei ${st2}°C` },
+      { time: fmtTs(ts.end),       text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
+    ];
+  }
+  const gesamtH = vz + sz + sz2;
+  return [
+    { time: `T−${gesamtH}h`, text: `<strong>Poolish ansetzen</strong> · Gleiche Teile Mehl + Wasser + Hefe verrühren` },
+    { time: `T−${gesamtH}h`, text: `<strong>Poolish reifen</strong> · ${vz}h bei ${vt}°C · Oberfläche sollte leicht einsinken` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Gereiften Poolish einarbeiten, Restmehl + Hefe + Salz zugeben` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Stockgare</strong> · ${sz}h bei ${st}°C` },
+    { time: `T−${sz2}h`,     text: `<strong>Stückgare</strong> · ${sz2}h bei ${st2}°C` },
+    { time: `T−0`,            text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
+  ];
+}
+
+function renderResult(result, protocol) {
+  const grid = document.getElementById('result-grid');
+  grid.innerHTML = Object.entries(result).map(([k, v]) => `
+    <div class="result-item">
+      <div class="result-label">${k}</div>
+      <div class="result-value">${v.value}<span style="font-size:0.75rem;opacity:0.6"> ${v.unit}</span></div>
+      <div class="result-sub">${v.sub}</div>
+    </div>
+  `).join('');
+
+  const proto = document.getElementById('protocol');
+  proto.innerHTML = `<div class="protocol-title">// Ablaufplan</div>` +
+    protocol.map(s => `<div class="protocol-step">${s.time ? `<span class="step-time">${s.time}</span>` : ''}<span class="step-text">${s.text}</span></div>`).join('');
+
+  document.getElementById('result-card').style.display = '';
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── THEME ─────────────────────────────────────────────────────────
+(function() {
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isLight = saved ? saved === 'light' : !prefersDark;
+  if (isLight) document.documentElement.classList.add('light');
+})();
+
+function setThemeUI(isLight) {
+  document.getElementById('toggle-icon').textContent = isLight ? '🌙' : '☀️';
+  document.getElementById('toggle-label').textContent = isLight ? 'Dark' : 'Light';
+}
+
+function toggleTheme() {
+  const isLight = document.documentElement.classList.toggle('light');
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  setThemeUI(isLight);
+}
+
+// Set correct icon on load
+document.addEventListener('DOMContentLoaded', () => {
+  const isLight = document.documentElement.classList.contains('light');
+  setThemeUI(isLight);
+
+  // Also listen for OS theme changes
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if (!localStorage.getItem('theme')) {
+      document.documentElement.classList.toggle('light', !e.matches);
+      setThemeUI(!e.matches);
+    }
+  });
+});
+
+// ── DATETIME PLANNER ──────────────────────────────────────────────
+function toLocalISO(date) {
+  const off = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - off * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function setNow() {
+  document.getElementById('dt-start').value = toLocalISO(new Date());
+  onDtChange();
+}
+
+function fmtDuration(h) {
+  const hh = Math.floor(h);
+  const mm = Math.round((h - hh) * 60);
+  return mm > 0 ? `${hh}h ${mm}min` : `${hh}h`;
+}
+
+function fmtDate(date) {
+  return date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })
+    + ' ' + date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+}
+
+function onDtChange() {
+  const startVal = document.getElementById('dt-start').value;
+  const endVal = document.getElementById('dt-end').value;
+  const stueckH = parseFloat(document.getElementById('dt-stueck').value) || 11;
+
+  const summary = document.getElementById('dt-summary');
+  const warning = document.getElementById('dt-warning');
+  summary.style.display = 'none';
+  warning.style.display = 'none';
+
+  if (!startVal || !endVal) return;
+
+  const start = new Date(startVal);
+  const end = new Date(endVal);
+  const totalMs = end - start;
+  const totalH = totalMs / 3600000;
+
+  if (totalH <= 0) {
+    warning.textContent = '⚠ Zielzeit muss nach der Startzeit liegen.';
+    warning.style.display = '';
+    return;
+  }
+  if (totalH < 8) {
+    warning.textContent = '⚠ Weniger als 8h Gesamtzeit – für neapolitanischen Teig sehr kurz.';
+    warning.style.display = '';
+  }
+
+  const stockH = Math.max(1, totalH - stueckH);
+  const actualStueck = totalH - stockH;
+
+  // Push values into the main fields
+  document.getElementById('gesamtzeit').value = Math.round(totalH * 10) / 10;
+  document.getElementById('stockzeit').value = Math.round(stockH * 10) / 10;
+  document.getElementById('stueckzeit').value = Math.round(actualStueck * 10) / 10;
+
+  // Update summary display
+  document.getElementById('dt-total').textContent = fmtDuration(totalH);
+  document.getElementById('dt-stock-disp').textContent = fmtDuration(stockH);
+  document.getElementById('dt-stueck-disp').textContent = fmtDuration(actualStueck);
+
+  // Badge: when to form Teiglinge
+  const teiglinge = new Date(end.getTime() - actualStueck * 3600000);
+  document.getElementById('dt-badge').textContent = 'Teiglinge: ' + fmtDate(teiglinge);
+
+  summary.style.display = '';
+}
+
+// Initialize start field with current time
+setNow();
+
+// ── MAIN FIELD SYNC ───────────────────────────────────────────────
+document.getElementById('gesamtzeit').addEventListener('input', function() {
+  const g = parseFloat(this.value) || 24;
+  const sz = parseFloat(document.getElementById('stockzeit').value) || 20;
+  const rest = Math.max(1, g - sz);
+  document.getElementById('stueckzeit').value = rest;
+});
+document.getElementById('stockzeit').addEventListener('input', function() {
+  const g = parseFloat(document.getElementById('gesamtzeit').value) || 24;
+  const sz = parseFloat(this.value) || 20;
+  const rest = Math.max(1, g - sz);
+  document.getElementById('stueckzeit').value = rest;
+  if (sz + rest > g) document.getElementById('gesamtzeit').value = sz + rest;
+});
+</script>
+</body>
+</html>
