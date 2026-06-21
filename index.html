@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hefe-Rechner — Neapolitanischer Teig</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -217,7 +218,140 @@
   }
   .info-box strong { color: var(--blue); font-weight: 400; }
 
-  /* THEME TOGGLE — außerhalb aller Stacking Contexts */
+  /* ── LOGIN SCREEN ───────────────────────────────────────────── */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 5000;
+    background: var(--bg); display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  .login-box {
+    width: 100%; max-width: 360px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem;
+  }
+  .login-logo { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; text-align: center; }
+  .login-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 1.75rem; letter-spacing: -0.02em; }
+  .login-title span { color: var(--accent); }
+  .login-field { margin-bottom: 1rem; }
+  .login-field label { font-size: 0.72rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.05em; display: block; margin-bottom: 0.4rem; }
+  .login-field input {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.7rem 0.9rem;
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.9rem; outline: none;
+  }
+  .login-field input:focus { border-color: var(--border-focus); }
+  .login-btn {
+    width: 100%; margin-top: 0.5rem; padding: 0.85rem;
+    background: var(--accent); border: none; border-radius: var(--radius);
+    color: var(--bg); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s;
+  }
+  .login-btn:hover { opacity: 0.85; }
+  .login-btn:disabled { opacity: 0.5; cursor: default; }
+  .login-error { color: var(--red); font-size: 0.75rem; font-family: 'DM Mono', monospace; margin-top: 0.85rem; text-align: center; min-height: 1em; }
+  .login-hint { color: var(--text-dim); font-size: 0.68rem; font-family: 'DM Mono', monospace; text-align: center; margin-top: 1.25rem; line-height: 1.5; }
+
+  /* ── TOP NAV ────────────────────────────────────────────────── */
+  .top-nav { display: flex; gap: 8px; margin-bottom: 2rem; align-items: center; }
+  .nav-btn {
+    padding: 0.6rem 1.1rem; border: 1px solid var(--border); background: var(--bg-card);
+    border-radius: 999px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--text-muted); transition: all 0.2s; letter-spacing: 0.04em;
+  }
+  .nav-btn:hover { border-color: var(--border-focus); color: var(--text); }
+  .nav-btn.active { border-color: var(--accent-dim); background: var(--accent-glow); color: var(--accent); }
+  .nav-spacer { flex: 1; }
+  .logout-btn {
+    padding: 0.5rem 0.9rem; border: 1px solid var(--border); background: transparent;
+    border-radius: var(--radius-sm); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    color: var(--text-dim); transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── DIARY ──────────────────────────────────────────────────── */
+  .diary-toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .diary-toolbar select, .diary-toolbar input[type="text"] {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.55rem 0.8rem; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.78rem; outline: none;
+  }
+  .add-entry-btn {
+    margin-left: auto; padding: 0.6rem 1.1rem; background: var(--accent); border: none;
+    border-radius: var(--radius-sm); color: var(--bg); font-family: 'Syne', sans-serif;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .add-entry-btn:hover { opacity: 0.85; }
+
+  .diary-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.1rem 1.3rem; margin-bottom: 0.75rem; cursor: pointer; transition: border-color 0.2s;
+  }
+  .diary-card:hover { border-color: var(--border-focus); }
+  .diary-card.is-top { border-color: var(--accent-dim); }
+  .diary-card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+  .diary-card-title { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+  .diary-card-title .star { color: var(--accent); font-size: 0.85rem; }
+  .diary-card-date { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-dim); }
+  .diary-card-meta { display: flex; gap: 1rem; flex-wrap: wrap; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .diary-card-meta b { color: var(--text); font-weight: 500; }
+  .diary-card-rating { display: flex; align-items: center; gap: 4px; }
+  .diary-card-text { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.85rem; }
+
+  /* ── ENTRY FORM MODAL ───────────────────────────────────────── */
+  #entry-modal {
+    position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.6);
+    display: none; align-items: flex-start; justify-content: center; overflow-y: auto;
+    padding: 2rem 1rem;
+  }
+  #entry-modal.active { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 600px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem;
+  }
+  .modal-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 1.25rem; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .modal-field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .modal-field.full { grid-column: 1 / -1; }
+  .modal-field label { font-size: 0.7rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
+  .modal-field input, .modal-field textarea, .modal-field select {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.82rem; outline: none;
+    font-family: inherit;
+  }
+  .modal-field textarea { resize: vertical; min-height: 60px; font-family: 'DM Mono', monospace; }
+  .modal-checkbox { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+  .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+  .modal-btn-primary {
+    flex: 1; padding: 0.8rem; background: var(--accent); border: none; border-radius: var(--radius-sm);
+    color: var(--bg); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem;
+    letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+  }
+  .modal-btn-secondary {
+    padding: 0.8rem 1.2rem; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-muted); font-family: 'DM Mono', monospace; font-size: 0.8rem; cursor: pointer;
+  }
+  .modal-btn-danger {
+    padding: 0.8rem 1.2rem; background: transparent; border: 1px solid var(--red); border-radius: var(--radius-sm);
+    color: var(--red); font-family: 'DM Mono', monospace; font-size: 0.8rem; cursor: pointer;
+  }
+
+  /* ── DASHBOARD ──────────────────────────────────────────────── */
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .dash-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem;
+  }
+  .dash-card-title { font-size: 0.65rem; color: var(--text-dim); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .dash-rank { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; font-size: 0.8rem; }
+  .dash-rank:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .dash-rank-name { color: var(--text); }
+  .dash-rank-score { font-family: 'DM Mono', monospace; color: var(--accent); font-weight: 600; }
+  .dash-stat-big { font-size: 2rem; font-weight: 800; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .dash-stat-label { font-size: 0.7rem; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-top: 0.3rem; }
+
+  /* ── THEME TOGGLE ──────────────────────────────────────────── */
   .theme-toggle {
     position: fixed; top: 1.1rem; right: 1.25rem;
     z-index: 99999;
@@ -250,6 +384,25 @@
 <body>
 <div class="grain"></div>
 
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Neapolitanischer Teig</div>
+    <div class="login-title">Hefe<span>rechner</span></div>
+    <div class="login-field">
+      <label>E-Mail</label>
+      <input type="email" id="login-email" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Passwort</label>
+      <input type="password" id="login-password" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Einloggen</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-hint">Privater Zugang · nur für registrierte Nutzer</div>
+  </div>
+</div>
+
 <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Hell/Dunkel wechseln">
   <span class="toggle-icon" id="toggle-icon">🌙</span>
   <span id="toggle-label">Dark</span>
@@ -264,6 +417,18 @@
       <div class="subtitle">// Direktteig · Biga · Poolish</div>
     </div>
   </header>
+
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <button class="nav-btn active" onclick="setView('rechner')" id="navbtn-rechner">⊙ Rechner</button>
+    <button class="nav-btn" onclick="setView('diary')" id="navbtn-diary">📔 Diary</button>
+    <button class="nav-btn" onclick="setView('dashboard')" id="navbtn-dashboard">📊 Auswertung</button>
+    <div class="nav-spacer"></div>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+
+  <!-- ═══════════════════ VIEW: RECHNER ═══════════════════ -->
+  <div class="view active" id="view-rechner">
 
   <!-- MODE TABS -->
   <div class="mode-tabs">
@@ -407,10 +572,397 @@
     <div class="protocol" id="protocol"></div>
   </div>
 
-  <footer class="footer">neapolitanischer-teig-rechner · lokal · kein internet erforderlich</footer>
+  </div> <!-- /view-rechner -->
+
+  <!-- ═══════════════════ VIEW: DIARY ═══════════════════ -->
+  <div class="view" id="view-diary">
+    <div class="diary-toolbar">
+      <select id="diary-filter-mehl" onchange="renderDiaryList()">
+        <option value="">Alle Mehle</option>
+      </select>
+      <select id="diary-filter-sort" onchange="renderDiaryList()">
+        <option value="date-desc">Neueste zuerst</option>
+        <option value="date-asc">Älteste zuerst</option>
+        <option value="rating-desc">Bestbewertet zuerst</option>
+      </select>
+      <button class="add-entry-btn" onclick="openEntryModal()">+ Neuer Eintrag</button>
+    </div>
+    <div id="diary-list"></div>
+  </div>
+
+  <!-- ═══════════════════ VIEW: DASHBOARD ═══════════════════ -->
+  <div class="view" id="view-dashboard">
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-title">// Einträge gesamt</div>
+        <div class="dash-stat-big" id="dash-total">—</div>
+        <div class="dash-stat-label">Diary-Einträge erfasst</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">// Ø Bewertung</div>
+        <div class="dash-stat-big" id="dash-avg-rating">—</div>
+        <div class="dash-stat-label">von 10 möglichen Punkten</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">// Top-Mehl</div>
+        <div class="dash-stat-big" id="dash-best-mehl" style="font-size:1.1rem">—</div>
+        <div class="dash-stat-label" id="dash-best-mehl-sub">höchste Ø Bewertung</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-title">// Mehlsorten nach Ø Bewertung</div>
+        <div id="dash-mehl-ranking"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">// Beste Hydration-Range</div>
+        <div id="dash-hydration"></div>
+      </div>
+    </div>
+    <div class="dash-card" style="margin-top:1rem">
+      <div class="dash-card-title">// Top 5 Versuche</div>
+      <div id="dash-top5"></div>
+    </div>
+  </div>
+
+  <footer class="footer">neapolitanischer-teig-rechner · privat · supabase-backend</footer>
+</div>
+
+<!-- ═══════════════════ ENTRY MODAL ═══════════════════ -->
+<div id="entry-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Neuer Diary-Eintrag</div>
+    <input type="hidden" id="entry-id">
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Datum</label>
+        <input type="date" id="entry-date">
+      </div>
+      <div class="modal-field">
+        <label>Label <em style="color:var(--text-dim)">(optional)</em></label>
+        <input type="text" id="entry-label" placeholder="z.B. Diary 21">
+      </div>
+      <div class="modal-field full">
+        <label>Mehl</label>
+        <input type="text" id="entry-mehl" placeholder="z.B. Farina 14 Frießinger">
+      </div>
+      <div class="modal-field">
+        <label>Hydration (%)</label>
+        <input type="number" id="entry-hydration" step="0.5">
+      </div>
+      <div class="modal-field">
+        <label>Salz (g/kg Mehl)</label>
+        <input type="number" id="entry-salz" step="0.5">
+      </div>
+      <div class="modal-field">
+        <label>Hefe (g)</label>
+        <input type="number" id="entry-hefe" step="0.05">
+      </div>
+      <div class="modal-field">
+        <label>Gehzeit gesamt (h)</label>
+        <input type="number" id="entry-gehzeit" step="0.5">
+      </div>
+      <div class="modal-field full">
+        <label>Bewertung <em style="color:var(--text-dim)">(Freitext)</em></label>
+        <textarea id="entry-bewertung"></textarea>
+      </div>
+      <div class="modal-field full">
+        <label>Fazit / Learnings</label>
+        <textarea id="entry-fazit"></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Rating (1–10)</label>
+        <input type="number" id="entry-rating" min="1" max="10" step="1">
+      </div>
+      <div class="modal-field" style="justify-content:flex-end">
+        <label class="modal-checkbox">
+          <input type="checkbox" id="entry-istop" style="width:auto">
+          Als TOP markieren
+        </label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn-primary" onclick="saveEntry()">Speichern</button>
+      <button class="modal-btn-secondary" onclick="closeEntryModal()">Abbrechen</button>
+      <button class="modal-btn-danger" id="modal-delete-btn" style="display:none" onclick="deleteEntry()">Löschen</button>
+    </div>
+  </div>
 </div>
 
 <script>
+// ════════════════════════════════════════════════════════════
+// SUPABASE SETUP
+// ════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://gfwduqotsuzqjepqqwgt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ldy-bwMuT4T5iC_ROy7Agw_FGvcKbp3';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let diaryEntries = [];
+
+// ── AUTH ──────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+  btn.disabled = true; btn.textContent = 'Einloggen...';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Einloggen';
+  if (error) {
+    errEl.textContent = 'Login fehlgeschlagen: ' + (error.message === 'Invalid login credentials' ? 'E-Mail oder Passwort falsch.' : error.message);
+    return;
+  }
+  currentUser = data.user;
+  onLoginSuccess();
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  currentUser = null;
+  diaryEntries = [];
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+async function onLoginSuccess() {
+  document.getElementById('login-screen').style.display = 'none';
+  await loadDiaryEntries();
+}
+
+// Allow Enter key to submit login
+document.addEventListener('DOMContentLoaded', () => {
+  ['login-email', 'login-password'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  });
+});
+
+// Check existing session on load
+(async function checkSession() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    currentUser = data.session.user;
+    onLoginSuccess();
+  }
+})();
+
+// ── VIEW SWITCHING ────────────────────────────────────────────
+function setView(v) {
+  ['rechner', 'diary', 'dashboard'].forEach(name => {
+    document.getElementById('view-' + name).classList.toggle('active', name === v);
+    document.getElementById('navbtn-' + name).classList.toggle('active', name === v);
+  });
+  if (v === 'diary') renderDiaryList();
+  if (v === 'dashboard') renderDashboard();
+}
+
+// ── DIARY: LOAD ───────────────────────────────────────────────
+async function loadDiaryEntries() {
+  const { data, error } = await sb.from('diary_entries').select('*').order('entry_date', { ascending: false });
+  if (error) { console.error(error); return; }
+  diaryEntries = data || [];
+  populateMehlFilter();
+}
+
+function populateMehlFilter() {
+  const sel = document.getElementById('diary-filter-mehl');
+  const mehle = [...new Set(diaryEntries.map(e => e.mehl))].sort();
+  sel.innerHTML = '<option value="">Alle Mehle</option>' + mehle.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+}
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ── DIARY: LIST RENDER ────────────────────────────────────────
+function renderDiaryList() {
+  const list = document.getElementById('diary-list');
+  const filterMehl = document.getElementById('diary-filter-mehl').value;
+  const sortMode = document.getElementById('diary-filter-sort').value;
+
+  let entries = diaryEntries.slice();
+  if (filterMehl) entries = entries.filter(e => e.mehl === filterMehl);
+
+  if (sortMode === 'date-desc') entries.sort((a,b) => new Date(b.entry_date) - new Date(a.entry_date));
+  if (sortMode === 'date-asc') entries.sort((a,b) => new Date(a.entry_date) - new Date(b.entry_date));
+  if (sortMode === 'rating-desc') entries.sort((a,b) => (b.rating||0) - (a.rating||0));
+
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty-state">Keine Einträge gefunden. Leg deinen ersten Versuch an →</div>';
+    return;
+  }
+
+  list.innerHTML = entries.map(e => `
+    <div class="diary-card ${e.is_top ? 'is-top' : ''}" onclick="openEntryModal('${e.id}')">
+      <div class="diary-card-head">
+        <div class="diary-card-title">${e.is_top ? '<span class="star">★</span>' : ''}${escapeHtml(e.entry_label || e.mehl)}</div>
+        <div class="diary-card-date">${formatDateDE(e.entry_date)}</div>
+      </div>
+      <div class="diary-card-meta">
+        <span><b>${escapeHtml(e.mehl)}</b></span>
+        <span>${e.hydration}% Hydration</span>
+        <span>${e.hefe}g Hefe</span>
+        <span>${e.gehzeit_stunden}h Gehzeit</span>
+        ${e.rating ? `<span class="diary-card-rating">⭐ ${e.rating}/10</span>` : ''}
+      </div>
+      ${e.fazit ? `<div class="diary-card-text">${escapeHtml(e.fazit)}</div>` : (e.bewertung ? `<div class="diary-card-text">${escapeHtml(e.bewertung).slice(0,160)}${e.bewertung.length>160?'…':''}</div>` : '')}
+    </div>
+  `).join('');
+}
+
+function formatDateDE(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// ── DIARY: MODAL (Create/Edit) ────────────────────────────────
+function openEntryModal(id) {
+  const modal = document.getElementById('entry-modal');
+  const isEdit = !!id;
+  document.getElementById('modal-title').textContent = isEdit ? 'Eintrag bearbeiten' : 'Neuer Diary-Eintrag';
+  document.getElementById('modal-delete-btn').style.display = isEdit ? '' : 'none';
+
+  if (isEdit) {
+    const e = diaryEntries.find(x => x.id === id);
+    document.getElementById('entry-id').value = e.id;
+    document.getElementById('entry-date').value = e.entry_date;
+    document.getElementById('entry-label').value = e.entry_label || '';
+    document.getElementById('entry-mehl').value = e.mehl;
+    document.getElementById('entry-hydration').value = e.hydration;
+    document.getElementById('entry-salz').value = e.salz || '';
+    document.getElementById('entry-hefe').value = e.hefe;
+    document.getElementById('entry-gehzeit').value = e.gehzeit_stunden;
+    document.getElementById('entry-bewertung').value = e.bewertung || '';
+    document.getElementById('entry-fazit').value = e.fazit || '';
+    document.getElementById('entry-rating').value = e.rating || '';
+    document.getElementById('entry-istop').checked = !!e.is_top;
+  } else {
+    document.getElementById('entry-id').value = '';
+    document.getElementById('entry-date').value = toLocalISO(new Date()).slice(0,10);
+    ['entry-label','entry-mehl','entry-hydration','entry-salz','entry-hefe','entry-gehzeit','entry-bewertung','entry-fazit','entry-rating'].forEach(id2 => document.getElementById(id2).value = '');
+    document.getElementById('entry-istop').checked = false;
+  }
+  modal.classList.add('active');
+}
+
+function closeEntryModal() {
+  document.getElementById('entry-modal').classList.remove('active');
+}
+
+async function saveEntry() {
+  const id = document.getElementById('entry-id').value;
+  const payload = {
+    entry_date: document.getElementById('entry-date').value,
+    entry_label: document.getElementById('entry-label').value || null,
+    mehl: document.getElementById('entry-mehl').value,
+    hydration: parseFloat(document.getElementById('entry-hydration').value) || null,
+    salz: parseFloat(document.getElementById('entry-salz').value) || null,
+    hefe: parseFloat(document.getElementById('entry-hefe').value) || null,
+    gehzeit_stunden: parseFloat(document.getElementById('entry-gehzeit').value) || null,
+    bewertung: document.getElementById('entry-bewertung').value || null,
+    fazit: document.getElementById('entry-fazit').value || null,
+    rating: document.getElementById('entry-rating').value ? parseInt(document.getElementById('entry-rating').value) : null,
+    is_top: document.getElementById('entry-istop').checked,
+  };
+
+  if (!payload.mehl || !payload.entry_date) {
+    alert('Bitte mindestens Datum und Mehl angeben.');
+    return;
+  }
+
+  if (id) {
+    const { error } = await sb.from('diary_entries').update(payload).eq('id', id);
+    if (error) { alert('Fehler beim Speichern: ' + error.message); return; }
+  } else {
+    payload.user_id = currentUser.id;
+    const { error } = await sb.from('diary_entries').insert(payload);
+    if (error) { alert('Fehler beim Speichern: ' + error.message); return; }
+  }
+
+  closeEntryModal();
+  await loadDiaryEntries();
+  renderDiaryList();
+}
+
+async function deleteEntry() {
+  const id = document.getElementById('entry-id').value;
+  if (!id) return;
+  if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+  const { error } = await sb.from('diary_entries').delete().eq('id', id);
+  if (error) { alert('Fehler beim Löschen: ' + error.message); return; }
+  closeEntryModal();
+  await loadDiaryEntries();
+  renderDiaryList();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function renderDashboard() {
+  const entries = diaryEntries.filter(e => e.rating != null);
+
+  document.getElementById('dash-total').textContent = diaryEntries.length;
+
+  const avgRating = entries.length ? (entries.reduce((s,e) => s + e.rating, 0) / entries.length).toFixed(1) : '—';
+  document.getElementById('dash-avg-rating').textContent = avgRating;
+
+  // Group by mehl
+  const byMehl = {};
+  entries.forEach(e => {
+    if (!byMehl[e.mehl]) byMehl[e.mehl] = [];
+    byMehl[e.mehl].push(e.rating);
+  });
+  const mehlStats = Object.entries(byMehl)
+    .map(([mehl, ratings]) => ({ mehl, avg: ratings.reduce((a,b)=>a+b,0)/ratings.length, count: ratings.length }))
+    .sort((a,b) => b.avg - a.avg);
+
+  if (mehlStats.length) {
+    document.getElementById('dash-best-mehl').textContent = mehlStats[0].mehl;
+    document.getElementById('dash-best-mehl-sub').textContent = `Ø ${mehlStats[0].avg.toFixed(1)}/10 · ${mehlStats[0].count} Versuch${mehlStats[0].count>1?'e':''}`;
+  } else {
+    document.getElementById('dash-best-mehl').textContent = '—';
+  }
+
+  document.getElementById('dash-mehl-ranking').innerHTML = mehlStats.length
+    ? mehlStats.map(m => `<div class="dash-rank"><span class="dash-rank-name">${escapeHtml(m.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">(${m.count}x)</span></span><span class="dash-rank-score">${m.avg.toFixed(1)}</span></div>`).join('')
+    : '<div class="empty-state" style="padding:1rem">Noch keine bewerteten Einträge</div>';
+
+  // Hydration buckets (rounded to nearest 2%)
+  const hydBuckets = {};
+  entries.forEach(e => {
+    if (!e.hydration) return;
+    const bucket = Math.round(e.hydration / 2) * 2;
+    if (!hydBuckets[bucket]) hydBuckets[bucket] = [];
+    hydBuckets[bucket].push(e.rating);
+  });
+  const hydStats = Object.entries(hydBuckets)
+    .map(([h, ratings]) => ({ h, avg: ratings.reduce((a,b)=>a+b,0)/ratings.length, count: ratings.length }))
+    .sort((a,b) => b.avg - a.avg);
+
+  document.getElementById('dash-hydration').innerHTML = hydStats.length
+    ? hydStats.map(h => `<div class="dash-rank"><span class="dash-rank-name">${h.h}% <span style="color:var(--text-dim);font-size:0.7rem">(${h.count}x)</span></span><span class="dash-rank-score">${h.avg.toFixed(1)}</span></div>`).join('')
+    : '<div class="empty-state" style="padding:1rem">Noch keine Daten</div>';
+
+  // Top 5
+  const top5 = entries.slice().sort((a,b) => b.rating - a.rating).slice(0,5);
+  document.getElementById('dash-top5').innerHTML = top5.length
+    ? top5.map(e => `
+        <div class="dash-rank">
+          <span class="dash-rank-name">${e.is_top ? '★ ' : ''}${escapeHtml(e.entry_label || e.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">· ${escapeHtml(e.mehl)} · ${e.hydration}% · ${e.gehzeit_stunden}h</span></span>
+          <span class="dash-rank-score">${e.rating}/10</span>
+        </div>
+      `).join('')
+    : '<div class="empty-state" style="padding:1rem">Noch keine bewerteten Einträge</div>';
+}
+
+// ════════════════════════════════════════════════════════════
+// HEFE-RECHNER LOGIK (bestehend)
+// ════════════════════════════════════════════════════════════
 let mode = 'direkt';
 
 function setMode(m) {
