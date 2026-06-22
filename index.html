@@ -74,13 +74,11 @@
     position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.025;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
     background-size: 128px;
-    isolation: auto;
   }
 
   .wrap { max-width: 820px; margin: 0 auto; position: relative; }
 
   header { margin-bottom: 2.5rem; }
-  .header-text { }
   .logo { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; }
   h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
   h1 span { color: var(--accent); }
@@ -218,57 +216,89 @@
   }
   .info-box strong { color: var(--blue); font-weight: 400; }
 
-  /* ── LOGIN SCREEN ───────────────────────────────────────────── */
-  #login-screen {
-    position: fixed; inset: 0; z-index: 5000;
-    background: var(--bg); display: flex; align-items: center; justify-content: center;
-    padding: 1.5rem;
-  }
-  .login-box {
-    width: 100%; max-width: 360px; background: var(--bg-card);
-    border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem;
-  }
-  .login-logo { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; text-align: center; }
-  .login-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 1.75rem; letter-spacing: -0.02em; }
-  .login-title span { color: var(--accent); }
-  .login-field { margin-bottom: 1rem; }
-  .login-field label { font-size: 0.72rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.05em; display: block; margin-bottom: 0.4rem; }
-  .login-field input {
-    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); padding: 0.7rem 0.9rem;
-    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.9rem; outline: none;
-  }
-  .login-field input:focus { border-color: var(--border-focus); }
-  .login-btn {
-    width: 100%; margin-top: 0.5rem; padding: 0.85rem;
-    background: var(--accent); border: none; border-radius: var(--radius);
-    color: var(--bg); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s;
-  }
-  .login-btn:hover { opacity: 0.85; }
-  .login-btn:disabled { opacity: 0.5; cursor: default; }
-  .login-error { color: var(--red); font-size: 0.75rem; font-family: 'DM Mono', monospace; margin-top: 0.85rem; text-align: center; min-height: 1em; }
-  .login-hint { color: var(--text-dim); font-size: 0.68rem; font-family: 'DM Mono', monospace; text-align: center; margin-top: 1.25rem; line-height: 1.5; }
-
   /* ── TOP NAV ────────────────────────────────────────────────── */
-  .top-nav { display: flex; gap: 8px; margin-bottom: 2rem; align-items: center; }
+  .top-nav { display: flex; gap: 8px; margin-bottom: 2rem; align-items: center; flex-wrap: wrap; }
   .nav-btn {
     padding: 0.6rem 1.1rem; border: 1px solid var(--border); background: var(--bg-card);
     border-radius: 999px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.75rem;
-    color: var(--text-muted); transition: all 0.2s; letter-spacing: 0.04em;
+    color: var(--text-muted); transition: all 0.2s; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.4rem;
   }
-  .nav-btn:hover { border-color: var(--border-focus); color: var(--text); }
+  .nav-btn:hover:not(.nav-locked) { border-color: var(--border-focus); color: var(--text); }
   .nav-btn.active { border-color: var(--accent-dim); background: var(--accent-glow); color: var(--accent); }
+  .nav-btn.nav-locked { opacity: 0.38; cursor: not-allowed; }
+  .nav-btn.nav-locked:hover { border-color: var(--border); color: var(--text-muted); }
+  .nav-lock-icon { font-size: 0.7rem; opacity: 0.7; }
   .nav-spacer { flex: 1; }
-  .logout-btn {
-    padding: 0.5rem 0.9rem; border: 1px solid var(--border); background: transparent;
-    border-radius: var(--radius-sm); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.68rem;
-    color: var(--text-dim); transition: all 0.2s;
+
+  /* Auth button */
+  .auth-btn {
+    padding: 0.5rem 1rem; border: 1px solid var(--accent-dim); background: var(--accent-glow);
+    border-radius: var(--radius-sm); cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    color: var(--accent); transition: all 0.2s; letter-spacing: 0.04em; white-space: nowrap;
   }
-  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+  .auth-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .auth-btn.logged-in { border-color: var(--border); background: transparent; color: var(--text-muted); }
+  .auth-btn.logged-in:hover { border-color: var(--red); color: var(--red); background: transparent; }
 
   .view { display: none; }
   .view.active { display: block; }
+
+  /* ── MEHLE PAGE ─────────────────────────────────────────────── */
+  .mehle-intro {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text-muted); line-height: 1.7;
+  }
+  .mehle-intro strong { color: var(--accent); font-weight: 500; }
+
+  .flour-table-wrap { overflow-x: auto; margin-bottom: 2rem; }
+  .flour-table {
+    width: 100%; border-collapse: collapse; font-family: 'DM Mono', monospace; font-size: 0.78rem;
+  }
+  .flour-table th {
+    text-align: left; padding: 0.65rem 1rem; background: var(--bg-input);
+    border-bottom: 1px solid var(--border); color: var(--text-muted); font-weight: 500;
+    font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  }
+  .flour-table td {
+    padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); color: var(--text);
+    vertical-align: top;
+  }
+  .flour-table tr:last-child td { border-bottom: none; }
+  .flour-table tr:hover td { background: var(--bg-active); }
+  .flour-table td.flour-name { font-weight: 600; color: var(--accent); }
+  .flour-table td.flour-empty { color: var(--text-dim); font-style: italic; }
+
+  .flour-detail-section { margin-top: 0.5rem; }
+  .flour-detail-section .card-title { margin-bottom: 1rem; }
+  .flour-select-wrap { margin-bottom: 1.5rem; }
+  .flour-select-wrap select {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.7rem 1rem; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.85rem;
+    outline: none; width: 100%; max-width: 400px; cursor: pointer;
+  }
+  .flour-select-wrap select:focus { border-color: var(--border-focus); }
+
+  .flour-detail-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem;
+  }
+  .flour-detail-name {
+    font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); margin-bottom: 0.25rem;
+  }
+  .flour-detail-subtitle {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 1.25rem;
+  }
+  .flour-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.25rem; }
+  .flour-stat { background: var(--bg-active); padding: 0.9rem 1rem; }
+  .flour-stat-label { font-size: 0.62rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .flour-stat-value { font-size: 1.1rem; font-weight: 700; color: var(--text); font-family: 'DM Mono', monospace; }
+  .flour-stat-value.accent { color: var(--accent); }
+  .flour-notes {
+    background: var(--info-box-bg); border: 1px solid var(--info-box-border); border-radius: var(--radius-sm);
+    padding: 1rem; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text-muted); line-height: 1.65;
+  }
+  .flour-notes strong { color: var(--text); font-weight: 500; }
+  .flour-placeholder { text-align: center; padding: 2.5rem 1rem; color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 0.82rem; }
 
   /* ── DIARY ──────────────────────────────────────────────────── */
   .diary-toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
@@ -338,6 +368,56 @@
     color: var(--red); font-family: 'DM Mono', monospace; font-size: 0.8rem; cursor: pointer;
   }
 
+  /* ── AUTH MODAL ─────────────────────────────────────────────── */
+  #auth-modal {
+    position: fixed; inset: 0; z-index: 6000; background: rgba(0,0,0,0.65);
+    display: none; align-items: center; justify-content: center; padding: 1.5rem;
+  }
+  #auth-modal.active { display: flex; }
+  .auth-modal-box {
+    width: 100%; max-width: 380px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem;
+    position: relative;
+  }
+  .auth-modal-close {
+    position: absolute; top: 1rem; right: 1rem; background: none; border: none;
+    color: var(--text-dim); font-size: 1.1rem; cursor: pointer; line-height: 1;
+    padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); transition: color 0.2s;
+  }
+  .auth-modal-close:hover { color: var(--text); }
+  .auth-modal-logo { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; font-family: 'DM Mono', monospace; margin-bottom: 0.4rem; text-align: center; }
+  .auth-modal-title { font-size: 1.4rem; font-weight: 800; text-align: center; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+  .auth-modal-title span { color: var(--accent); }
+
+  .auth-tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: var(--bg-input); border-radius: var(--radius-sm); padding: 4px; }
+  .auth-tab {
+    flex: 1; padding: 0.55rem; border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-muted); font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em;
+  }
+  .auth-tab.active { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+
+  .auth-field { margin-bottom: 1rem; }
+  .auth-field label { font-size: 0.72rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.05em; display: block; margin-bottom: 0.4rem; }
+  .auth-field input {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.7rem 0.9rem;
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .auth-field input:focus { border-color: var(--border-focus); }
+  .auth-submit-btn {
+    width: 100%; margin-top: 0.5rem; padding: 0.85rem;
+    background: var(--accent); border: none; border-radius: var(--radius);
+    color: var(--bg); font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s;
+  }
+  .auth-submit-btn:hover { opacity: 0.85; }
+  .auth-submit-btn:disabled { opacity: 0.5; cursor: default; }
+  .auth-message { font-size: 0.75rem; font-family: 'DM Mono', monospace; margin-top: 0.85rem; text-align: center; min-height: 1em; }
+  .auth-message.error { color: var(--red); }
+  .auth-message.success { color: var(--green); }
+
   /* ── DASHBOARD ──────────────────────────────────────────────── */
   .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
   .dash-card {
@@ -378,30 +458,12 @@
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
     h1 { font-size: 1.7rem; }
     .mode-tabs { flex-direction: column; }
+    .flour-stat-grid { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="grain"></div>
-
-<!-- LOGIN SCREEN -->
-<div id="login-screen">
-  <div class="login-box">
-    <div class="login-logo">Neapolitanischer Teig</div>
-    <div class="login-title">Hefe<span>rechner</span></div>
-    <div class="login-field">
-      <label>E-Mail</label>
-      <input type="email" id="login-email" autocomplete="username">
-    </div>
-    <div class="login-field">
-      <label>Passwort</label>
-      <input type="password" id="login-password" autocomplete="current-password">
-    </div>
-    <button class="login-btn" id="login-btn" onclick="doLogin()">Einloggen</button>
-    <div class="login-error" id="login-error"></div>
-    <div class="login-hint">Privater Zugang · nur für registrierte Nutzer</div>
-  </div>
-</div>
 
 <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Hell/Dunkel wechseln">
   <span class="toggle-icon" id="toggle-icon">🌙</span>
@@ -421,10 +483,15 @@
   <!-- TOP NAV -->
   <div class="top-nav">
     <button class="nav-btn active" onclick="setView('rechner')" id="navbtn-rechner">⊙ Rechner</button>
-    <button class="nav-btn" onclick="setView('diary')" id="navbtn-diary">📔 Diary</button>
-    <button class="nav-btn" onclick="setView('dashboard')" id="navbtn-dashboard">📊 Auswertung</button>
+    <button class="nav-btn" onclick="setView('mehle')" id="navbtn-mehle">⬡ Mehle</button>
+    <button class="nav-btn nav-locked" id="navbtn-diary" onclick="navLockedClick()">
+      <span class="nav-lock-icon" id="diary-lock-icon">🔒</span> Diary
+    </button>
+    <button class="nav-btn nav-locked" id="navbtn-dashboard" onclick="navLockedClick()">
+      <span class="nav-lock-icon" id="dashboard-lock-icon">🔒</span> Auswertung
+    </button>
     <div class="nav-spacer"></div>
-    <button class="logout-btn" onclick="doLogout()">Logout</button>
+    <button class="auth-btn" id="auth-btn" onclick="openAuthModal()">Login / Registrieren</button>
   </div>
 
   <!-- ═══════════════════ VIEW: RECHNER ═══════════════════ -->
@@ -556,9 +623,7 @@
   <!-- BIGA/POOLISH EXTRA -->
   <div class="card pre-dough-card" id="pre-dough-block" style="display:none">
     <div class="card-title">// Vorteig-Parameter</div>
-    <div class="grid-3" id="pre-dough-fields">
-      <!-- filled by JS -->
-    </div>
+    <div class="grid-3" id="pre-dough-fields"></div>
     <div class="info-box" id="pre-dough-info"></div>
   </div>
 
@@ -573,6 +638,52 @@
   </div>
 
   </div> <!-- /view-rechner -->
+
+  <!-- ═══════════════════ VIEW: MEHLE ═══════════════════ -->
+  <div class="view" id="view-mehle">
+
+    <div class="mehle-intro">
+      <strong>Mehlübersicht</strong> — Eigenschaften und Einsatzbereiche der wichtigsten Pizzamehle.
+      Der W-Wert beschreibt die Backstärke (Teigstabilität), die Hydration gibt die empfohlene Wassermenge an,
+      die Gehzeit die typische Reifezeit bei Raumtemperatur oder Kaltführung.
+    </div>
+
+    <!-- Overview Table -->
+    <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+      <div class="card-title" style="padding: 1.25rem 1.5rem; margin-bottom: 0; border-bottom: 1px solid var(--border);">// Übersicht aller Mehle</div>
+      <div class="flour-table-wrap">
+        <table class="flour-table">
+          <thead>
+            <tr>
+              <th>Mehl</th>
+              <th>Typ</th>
+              <th>W-Wert</th>
+              <th>Protein</th>
+              <th>Hydration</th>
+              <th>Gehzeit</th>
+            </tr>
+          </thead>
+          <tbody id="flour-table-body">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Detail Dropdown -->
+    <div class="card flour-detail-section">
+      <div class="card-title">// Mehl im Detail</div>
+      <div class="flour-select-wrap">
+        <select id="flour-detail-select" onchange="renderFlourDetail()">
+          <option value="">— Mehl auswählen —</option>
+        </select>
+      </div>
+      <div id="flour-detail-content">
+        <div class="flour-placeholder">Wähle ein Mehl aus dem Dropdown oben.</div>
+      </div>
+    </div>
+
+  </div> <!-- /view-mehle -->
 
   <!-- ═══════════════════ VIEW: DIARY ═══════════════════ -->
   <div class="view" id="view-diary">
@@ -625,7 +736,34 @@
     </div>
   </div>
 
-  <footer class="footer">neapolitanischer-teig-rechner · privat · supabase-backend</footer>
+  <footer class="footer">neapolitanischer-teig-rechner · supabase-backend</footer>
+</div>
+
+<!-- ═══════════════════ AUTH MODAL ═══════════════════ -->
+<div id="auth-modal">
+  <div class="auth-modal-box">
+    <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="auth-modal-logo">Neapolitanischer Teig</div>
+    <div class="auth-modal-title">Hefe<span>rechner</span></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">Einloggen</button>
+      <button class="auth-tab" id="auth-tab-signup" onclick="switchAuthTab('signup')">Registrieren</button>
+    </div>
+    <div class="auth-field">
+      <label>E-Mail</label>
+      <input type="email" id="auth-email" autocomplete="username" placeholder="deine@email.de">
+    </div>
+    <div class="auth-field">
+      <label>Passwort</label>
+      <input type="password" id="auth-password" autocomplete="current-password" placeholder="Passwort">
+    </div>
+    <div class="auth-field" id="auth-confirm-wrap" style="display:none">
+      <label>Passwort bestätigen</label>
+      <input type="password" id="auth-confirm" placeholder="Passwort wiederholen">
+    </div>
+    <button class="auth-submit-btn" id="auth-submit-btn" onclick="doAuth()">Einloggen</button>
+    <div class="auth-message" id="auth-message"></div>
+  </div>
 </div>
 
 <!-- ═══════════════════ ENTRY MODAL ═══════════════════ -->
@@ -699,23 +837,246 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
 let diaryEntries = [];
+let authMode = 'login'; // 'login' | 'signup'
 
-// ── AUTH ──────────────────────────────────────────────────────
-async function doLogin() {
-  const email = document.getElementById('login-email').value.trim();
-  const password = document.getElementById('login-password').value;
-  const errEl = document.getElementById('login-error');
-  const btn = document.getElementById('login-btn');
-  errEl.textContent = '';
-  if (!email || !password) { errEl.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
-  btn.disabled = true; btn.textContent = 'Einloggen...';
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  btn.disabled = false; btn.textContent = 'Einloggen';
-  if (error) {
-    errEl.textContent = 'Login fehlgeschlagen: ' + (error.message === 'Invalid login credentials' ? 'E-Mail oder Passwort falsch.' : error.message);
+// ════════════════════════════════════════════════════════════
+// FLOUR DATA
+// ════════════════════════════════════════════════════════════
+const FLOURS = [
+  {
+    id: 'caputo-pizzeria',
+    name: 'Caputo Pizzeria',
+    type: 'Tipo 00',
+    wValue: '260–270',
+    protein: '12.5%',
+    hydration: '60–65%',
+    gehzeit: '8–24h',
+    notes: 'Der Klassiker für neapolitanische Pizza. Sehr fein gemahlen, ideal für kurze bis mittlere Gehzeiten. Gibt eine weiche, elastische Kruste mit guter Ofentrieb.',
+  },
+  {
+    id: 'caputo-nuvola',
+    name: 'Caputo Nuvola',
+    type: 'Tipo 0',
+    wValue: '270–280',
+    protein: '13%',
+    hydration: '65–75%',
+    gehzeit: '12–36h',
+    notes: 'Speziell für luftige, hochhydrierte Teige entwickelt. Ergibt eine sehr offenporige, wolkenartige Kruste. Gut geeignet für Teglia und neapolitanische Pizza.',
+  },
+  {
+    id: 'caputo-cuoco',
+    name: 'Caputo Cuoco',
+    type: 'Tipo 00',
+    wValue: '300–320',
+    protein: '13%',
+    hydration: '62–70%',
+    gehzeit: '24–48h',
+    notes: 'Stärkeres Mehl mit höherem W-Wert, ideal für lange Kaltführungen. Gibt mehr Stabilität und Struktur. Empfohlen für Pizzen, die 24h+ im Kühlschrank reifen.',
+  },
+  {
+    id: 'caputo-manitoba',
+    name: 'Caputo Manitoba',
+    type: 'Tipo 0',
+    wValue: '380–420',
+    protein: '14.5%',
+    hydration: '70–80%',
+    gehzeit: '48–72h',
+    notes: 'Sehr starkes Mehl aus Manitoba-Weizen. Für sehr lange Führungen und hohe Hydration. Wird oft mit schwächeren Mehlen gemischt. Gibt eine kräftige Struktur.',
+  },
+  {
+    id: 'farina14-friessinger',
+    name: 'Farina 14 Frießinger',
+    type: 'Tipo 00',
+    wValue: '—',
+    protein: '14%',
+    hydration: '65–72%',
+    gehzeit: '24–48h',
+    notes: 'Deutsches Pizzamehl mit hohem Proteingehalt. Sehr gute Dehnbarkeit, aromatisch. Beliebt bei deutschen Pizza-Enthusiasten für lange Kaltführungen.',
+  },
+  {
+    id: 'pivetti-pizza',
+    name: 'Pivetti Pizza',
+    type: 'Tipo 00',
+    wValue: '250–280',
+    protein: '12.5%',
+    hydration: '60–65%',
+    gehzeit: '8–24h',
+    notes: 'Klassisches italienisches Pizzamehl der Marke Pivetti. Gut für direkte Führungen und mittlere Gehzeiten. Liefert eine zarte Kruste mit mildem Aroma.',
+  },
+  {
+    id: 'mulino-marino',
+    name: 'Mulino Marino',
+    type: 'Tipo 1',
+    wValue: '—',
+    protein: '13–14%',
+    hydration: '65–75%',
+    gehzeit: '24–48h',
+    notes: 'Stoneground-Mehl aus Piemont, ungebleicht. Intensiveres Aroma durch schonende Vermahlung. Bringt mehr Mineralien und einen nussigen Geschmack in die Kruste.',
+  },
+  {
+    id: 'le5stagioni-pizza',
+    name: 'Le 5 Stagioni Pizza',
+    type: 'Tipo 00',
+    wValue: '280–300',
+    protein: '12.5%',
+    hydration: '62–68%',
+    gehzeit: '12–36h',
+    notes: 'Weit verbreitetes Mehl für neapolitanische und klassische Pizza. Mittlerer W-Wert, gut für Heim- und Profibereich. Stabile Verarbeitung, gute Wasseraufnahme.',
+  },
+];
+
+// ── FLOUR PAGE ────────────────────────────────────────────────
+function initFlourPage() {
+  const tbody = document.getElementById('flour-table-body');
+  const sel = document.getElementById('flour-detail-select');
+
+  tbody.innerHTML = FLOURS.map(f => `
+    <tr onclick="selectFlour('${f.id}')" style="cursor:pointer">
+      <td class="flour-name">${escapeHtml(f.name)}</td>
+      <td>${escapeHtml(f.type)}</td>
+      <td>${escapeHtml(f.wValue)}</td>
+      <td>${escapeHtml(f.protein)}</td>
+      <td>${escapeHtml(f.hydration)}</td>
+      <td>${escapeHtml(f.gehzeit)}</td>
+    </tr>
+  `).join('');
+
+  sel.innerHTML = '<option value="">— Mehl auswählen —</option>' +
+    FLOURS.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+}
+
+function selectFlour(id) {
+  document.getElementById('flour-detail-select').value = id;
+  renderFlourDetail();
+  document.getElementById('flour-detail-select').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderFlourDetail() {
+  const id = document.getElementById('flour-detail-select').value;
+  const el = document.getElementById('flour-detail-content');
+  if (!id) {
+    el.innerHTML = '<div class="flour-placeholder">Wähle ein Mehl aus dem Dropdown oben.</div>';
     return;
   }
-  currentUser = data.user;
+  const f = FLOURS.find(x => x.id === id);
+  if (!f) return;
+  el.innerHTML = `
+    <div class="flour-detail-card">
+      <div class="flour-detail-name">${escapeHtml(f.name)}</div>
+      <div class="flour-detail-subtitle">${escapeHtml(f.type)}</div>
+      <div class="flour-stat-grid">
+        <div class="flour-stat">
+          <div class="flour-stat-label">W-Wert</div>
+          <div class="flour-stat-value accent">${escapeHtml(f.wValue)}</div>
+        </div>
+        <div class="flour-stat">
+          <div class="flour-stat-label">Protein</div>
+          <div class="flour-stat-value">${escapeHtml(f.protein)}</div>
+        </div>
+        <div class="flour-stat">
+          <div class="flour-stat-label">Hydration</div>
+          <div class="flour-stat-value">${escapeHtml(f.hydration)}</div>
+        </div>
+        <div class="flour-stat">
+          <div class="flour-stat-label">Gehzeit</div>
+          <div class="flour-stat-value">${escapeHtml(f.gehzeit)}</div>
+        </div>
+      </div>
+      <div class="flour-notes">${escapeHtml(f.notes)}</div>
+    </div>
+  `;
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function openAuthModal() {
+  if (currentUser) {
+    doLogout();
+    return;
+  }
+  switchAuthTab('login');
+  document.getElementById('auth-email').value = '';
+  document.getElementById('auth-password').value = '';
+  document.getElementById('auth-confirm').value = '';
+  document.getElementById('auth-message').textContent = '';
+  document.getElementById('auth-modal').classList.add('active');
+  setTimeout(() => document.getElementById('auth-email').focus(), 50);
+}
+
+function closeAuthModal() {
+  document.getElementById('auth-modal').classList.remove('active');
+}
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('auth-tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('auth-tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('auth-confirm-wrap').style.display = mode === 'signup' ? '' : 'none';
+  document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Einloggen' : 'Konto erstellen';
+  document.getElementById('auth-message').textContent = '';
+  document.getElementById('auth-message').className = 'auth-message';
+}
+
+async function doAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const confirm = document.getElementById('auth-confirm').value;
+  const msgEl = document.getElementById('auth-message');
+  const btn = document.getElementById('auth-submit-btn');
+
+  msgEl.textContent = '';
+  msgEl.className = 'auth-message';
+
+  if (!email || !password) {
+    msgEl.className = 'auth-message error';
+    msgEl.textContent = 'Bitte E-Mail und Passwort eingeben.';
+    return;
+  }
+
+  if (authMode === 'signup') {
+    if (password !== confirm) {
+      msgEl.className = 'auth-message error';
+      msgEl.textContent = 'Passwörter stimmen nicht überein.';
+      return;
+    }
+    if (password.length < 6) {
+      msgEl.className = 'auth-message error';
+      msgEl.textContent = 'Passwort muss mindestens 6 Zeichen haben.';
+      return;
+    }
+  }
+
+  btn.disabled = true;
+  btn.textContent = authMode === 'login' ? 'Einloggen...' : 'Konto erstellen...';
+
+  let error, data;
+  if (authMode === 'login') {
+    ({ data, error } = await sb.auth.signInWithPassword({ email, password }));
+  } else {
+    ({ data, error } = await sb.auth.signUp({ email, password }));
+  }
+
+  btn.disabled = false;
+  btn.textContent = authMode === 'login' ? 'Einloggen' : 'Konto erstellen';
+
+  if (error) {
+    msgEl.className = 'auth-message error';
+    const msg = error.message;
+    msgEl.textContent = msg === 'Invalid login credentials'
+      ? 'E-Mail oder Passwort falsch.'
+      : msg === 'User already registered'
+      ? 'Diese E-Mail ist bereits registriert.'
+      : msg;
+    return;
+  }
+
+  if (authMode === 'signup' && data?.user && !data.session) {
+    msgEl.className = 'auth-message success';
+    msgEl.textContent = 'Bestätigungs-E-Mail gesendet. Bitte dein Postfach prüfen.';
+    return;
+  }
+
+  currentUser = data.user || data.session?.user;
+  closeAuthModal();
   onLoginSuccess();
 }
 
@@ -723,23 +1084,65 @@ async function doLogout() {
   await sb.auth.signOut();
   currentUser = null;
   diaryEntries = [];
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('login-email').value = '';
-  document.getElementById('login-password').value = '';
+  updateAuthUI();
+  // If on a locked view, go back to rechner
+  const lockedViews = ['diary', 'dashboard'];
+  if (lockedViews.some(v => document.getElementById('view-' + v).classList.contains('active'))) {
+    setView('rechner');
+  }
 }
 
 async function onLoginSuccess() {
-  document.getElementById('login-screen').style.display = 'none';
+  updateAuthUI();
   await loadDiaryEntries();
 }
 
-// Allow Enter key to submit login
+function updateAuthUI() {
+  const loggedIn = !!currentUser;
+  const btn = document.getElementById('auth-btn');
+  btn.textContent = loggedIn ? ('⊙ ' + (currentUser.email?.split('@')[0] || 'Account') + ' · Logout') : 'Login / Registrieren';
+  btn.classList.toggle('logged-in', loggedIn);
+
+  // Unlock/lock nav items
+  ['diary', 'dashboard'].forEach(v => {
+    const navBtn = document.getElementById('navbtn-' + v);
+    const lockIcon = document.getElementById(v + '-lock-icon');
+    if (loggedIn) {
+      navBtn.classList.remove('nav-locked');
+      navBtn.onclick = () => setView(v);
+      if (lockIcon) lockIcon.remove();
+    } else {
+      navBtn.classList.add('nav-locked');
+      navBtn.onclick = navLockedClick;
+      if (!lockIcon) {
+        const span = document.createElement('span');
+        span.className = 'nav-lock-icon';
+        span.id = v + '-lock-icon';
+        span.textContent = '🔒';
+        navBtn.prepend(span);
+      }
+    }
+  });
+}
+
+function navLockedClick() {
+  openAuthModal();
+}
+
+// Allow Enter key in auth modal
 document.addEventListener('DOMContentLoaded', () => {
-  ['login-email', 'login-password'].forEach(id => {
+  ['auth-email', 'auth-password', 'auth-confirm'].forEach(id => {
     document.getElementById(id).addEventListener('keydown', e => {
-      if (e.key === 'Enter') doLogin();
+      if (e.key === 'Enter') doAuth();
     });
   });
+
+  // Close auth modal on backdrop click
+  document.getElementById('auth-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('auth-modal')) closeAuthModal();
+  });
+
+  initFlourPage();
 });
 
 // Check existing session on load
@@ -748,12 +1151,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (data.session) {
     currentUser = data.session.user;
     onLoginSuccess();
+  } else {
+    updateAuthUI();
   }
 })();
 
 // ── VIEW SWITCHING ────────────────────────────────────────────
 function setView(v) {
-  ['rechner', 'diary', 'dashboard'].forEach(name => {
+  ['rechner', 'mehle', 'diary', 'dashboard'].forEach(name => {
     document.getElementById('view-' + name).classList.toggle('active', name === v);
     document.getElementById('navbtn-' + name).classList.toggle('active', name === v);
   });
@@ -911,7 +1316,6 @@ function renderDashboard() {
   const avgRating = entries.length ? (entries.reduce((s,e) => s + e.rating, 0) / entries.length).toFixed(1) : '—';
   document.getElementById('dash-avg-rating').textContent = avgRating;
 
-  // Group by mehl
   const byMehl = {};
   entries.forEach(e => {
     if (!byMehl[e.mehl]) byMehl[e.mehl] = [];
@@ -932,7 +1336,6 @@ function renderDashboard() {
     ? mehlStats.map(m => `<div class="dash-rank"><span class="dash-rank-name">${escapeHtml(m.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">(${m.count}x)</span></span><span class="dash-rank-score">${m.avg.toFixed(1)}</span></div>`).join('')
     : '<div class="empty-state" style="padding:1rem">Noch keine bewerteten Einträge</div>';
 
-  // Hydration buckets (rounded to nearest 2%)
   const hydBuckets = {};
   entries.forEach(e => {
     if (!e.hydration) return;
@@ -948,7 +1351,6 @@ function renderDashboard() {
     ? hydStats.map(h => `<div class="dash-rank"><span class="dash-rank-name">${h.h}% <span style="color:var(--text-dim);font-size:0.7rem">(${h.count}x)</span></span><span class="dash-rank-score">${h.avg.toFixed(1)}</span></div>`).join('')
     : '<div class="empty-state" style="padding:1rem">Noch keine Daten</div>';
 
-  // Top 5
   const top5 = entries.slice().sort((a,b) => b.rating - a.rating).slice(0,5);
   document.getElementById('dash-top5').innerHTML = top5.length
     ? top5.map(e => `
@@ -961,7 +1363,7 @@ function renderDashboard() {
 }
 
 // ════════════════════════════════════════════════════════════
-// HEFE-RECHNER LOGIK (bestehend)
+// HEFE-RECHNER LOGIK
 // ════════════════════════════════════════════════════════════
 let mode = 'direkt';
 
@@ -1029,12 +1431,6 @@ function setMode(m) {
   document.getElementById('result-card').style.display = 'none';
 }
 
-/* Fermentationsmodell – kalibriert an 20 realen Backversuchen (Tagebuch).
-   RFI (Relative Fermentation Index) = Summe(h_i * exp(alpha * (T_i - Tref)))
-   Hefe[g/kg Mehl] = C / RFI
-   Parameter: alpha=0.0522, C=44.15, Tref=20°C
-   Genauigkeit: ±10–20% für typische neapolitanische Kaltführungen.
-*/
 const ALPHA = 0.0522;
 const CAL_C = 44.15;
 const TREF = 20;
@@ -1071,28 +1467,24 @@ function calculate() {
     const vorteigTemp = parseFloat(document.getElementById('vorteig-temp').value) || 18;
 
     const mehlVorteig = mehl * vorteigAnteil;
-    const mehlHauptteig = mehl * (1 - vorteigAnteil);
 
-    // Hefe im Vorteig: eigene RFI-Berechnung nur für Vorteigphase
     const vrfi = rfiPhase(vorteigZeit, vorteigTemp);
     const vHefePer1kg = Math.max(0.1, Math.min(6.0, (CAL_C * 0.55) / vrfi));
     const vHefe = vHefePer1kg * (mehlVorteig / 1000);
-
-    // Remaining yeast in main dough
     const mHefe = Math.max(0, hefeTotalG - vHefe);
 
     if (mode === 'biga') {
-      const hydBiga = mehlVorteig * 0.46; // ~46% hydration for biga
+      const hydBiga = mehlVorteig * 0.46;
       result = {
         [`Biga-Mehl (${(vorteigAnteil*100).toFixed(0)}%)`]: { value: mehlVorteig.toFixed(1), unit: 'g', sub: 'Vorteig-Mehl' },
         'Biga-Wasser': { value: hydBiga.toFixed(1), unit: 'g', sub: '46% Hydration' },
-        'Hefe Biga': { value: vHefe.toFixed(2), unit: 'g', sub: `Frischhefe Vorteig` },
+        'Hefe Biga': { value: vHefe.toFixed(2), unit: 'g', sub: 'Frischhefe Vorteig' },
         'Hefe Hauptteig': { value: mHefe.toFixed(2), unit: 'g', sub: 'Frischhefe Rest' },
         'Hefe gesamt': { value: (vHefe + mHefe).toFixed(2), unit: 'g', sub: `${((vHefe+mHefe)/mehl*100).toFixed(3)}%` },
       };
       protocol = buildProtocolBiga(vorteigZeit, vorteigTemp, stockzeit, stocktemp, stueckzeit, stuecktemp);
     } else {
-      const hydPoolish = mehlVorteig; // 100% hydration
+      const hydPoolish = mehlVorteig;
       result = {
         [`Poolish-Mehl (${(vorteigAnteil*100).toFixed(0)}%)`]: { value: mehlVorteig.toFixed(1), unit: 'g', sub: 'Vorteig-Mehl' },
         'Poolish-Wasser': { value: hydPoolish.toFixed(1), unit: 'g', sub: '100% Hydration' },
@@ -1125,14 +1517,11 @@ function fmtTs(date) {
 function buildProtocolDirekt(stockzeit, stocktemp, stueckzeit, stuecktemp) {
   const ts = getTimestamps(stockzeit, stueckzeit);
   const gesamtH = stockzeit + stueckzeit;
-  const s = (label, fallback) => ts ? `<span style="color:var(--accent);opacity:0.8">${label}</span>` : fallback;
   return [
     { time: ts ? fmtTs(ts.start)       : `T−${gesamtH}h`, text: `<strong>Teig kneten</strong> · Hefe in kaltem Wasser auflösen, alle Zutaten vermengen` },
-    { time: ts ? ''                     : `T−${gesamtH}h`, text: `<strong>Stockgare</strong> · ${stockzeit}h bei ${stocktemp}°C (${stocktemp < 8 ? 'Kühlschrank' : stocktemp < 15 ? 'Keller' : 'Raumtemperatur'})`, hide: !!ts },
     { time: ts ? fmtTs(ts.teiglinge)   : `T−${stueckzeit}h`, text: `<strong>Aufteilen & Schleifen</strong> · Teiglinge formen` },
-    { time: ts ? ''                     : `T−${stueckzeit}h`, text: `<strong>Stückgare</strong> · ${stueckzeit}h bei ${stuecktemp}°C`, hide: !!ts },
     { time: ts ? fmtTs(ts.end)         : `T−0`, text: `<strong>Backen</strong> · Ofen auf max. Temperatur (450–500°C Steintemperatur)` },
-  ].filter(s => !s.hide);
+  ];
 }
 
 function buildProtocolBiga(vz, vt, sz, st, sz2, st2) {
@@ -1149,9 +1538,7 @@ function buildProtocolBiga(vz, vt, sz, st, sz2, st2) {
   const gesamtH = vz + sz + sz2;
   return [
     { time: `T−${gesamtH}h`, text: `<strong>Biga ansetzen</strong> · Mehl + Wasser + Hefe grob vermischen, nicht überkneten (46% Hydration)` },
-    { time: `T−${gesamtH}h`, text: `<strong>Biga reifen</strong> · ${vz}h bei ${vt}°C · Oberfläche leicht kuppelförmig wölben` },
-    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Reife Biga mit restl. Zutaten + Hefe verarbeiten` },
-    { time: `T−${sz+sz2}h`,  text: `<strong>Stockgare</strong> · ${sz}h bei ${st}°C` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Reife Biga mit restl. Zutaten + Hefe verarbeiten · ${sz}h bei ${st}°C Stockgare` },
     { time: `T−${sz2}h`,     text: `<strong>Stückgare</strong> · ${sz2}h bei ${st2}°C` },
     { time: `T−0`,            text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
   ];
@@ -1171,9 +1558,7 @@ function buildProtocolPoolish(vz, vt, sz, st, sz2, st2) {
   const gesamtH = vz + sz + sz2;
   return [
     { time: `T−${gesamtH}h`, text: `<strong>Poolish ansetzen</strong> · Gleiche Teile Mehl + Wasser + Hefe verrühren` },
-    { time: `T−${gesamtH}h`, text: `<strong>Poolish reifen</strong> · ${vz}h bei ${vt}°C · Oberfläche sollte leicht einsinken` },
-    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Gereiften Poolish einarbeiten, Restmehl + Hefe + Salz zugeben` },
-    { time: `T−${sz+sz2}h`,  text: `<strong>Stockgare</strong> · ${sz}h bei ${st}°C` },
+    { time: `T−${sz+sz2}h`,  text: `<strong>Hauptteig</strong> · Gereiften Poolish einarbeiten, Restmehl + Hefe + Salz · ${sz}h bei ${st}°C Stockgare` },
     { time: `T−${sz2}h`,     text: `<strong>Stückgare</strong> · ${sz2}h bei ${st2}°C` },
     { time: `T−0`,            text: `<strong>Backen</strong> · Neapolitanisch bei max. Hitze` },
   ];
@@ -1216,12 +1601,9 @@ function toggleTheme() {
   setThemeUI(isLight);
 }
 
-// Set correct icon on load
 document.addEventListener('DOMContentLoaded', () => {
   const isLight = document.documentElement.classList.contains('light');
   setThemeUI(isLight);
-
-  // Also listen for OS theme changes
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
     if (!localStorage.getItem('theme')) {
       document.documentElement.classList.toggle('light', !e.matches);
@@ -1283,27 +1665,22 @@ function onDtChange() {
   const stockH = Math.max(1, totalH - stueckH);
   const actualStueck = totalH - stockH;
 
-  // Push values into the main fields
   document.getElementById('gesamtzeit').value = Math.round(totalH * 10) / 10;
   document.getElementById('stockzeit').value = Math.round(stockH * 10) / 10;
   document.getElementById('stueckzeit').value = Math.round(actualStueck * 10) / 10;
 
-  // Update summary display
   document.getElementById('dt-total').textContent = fmtDuration(totalH);
   document.getElementById('dt-stock-disp').textContent = fmtDuration(stockH);
   document.getElementById('dt-stueck-disp').textContent = fmtDuration(actualStueck);
 
-  // Badge: when to form Teiglinge
   const teiglinge = new Date(end.getTime() - actualStueck * 3600000);
   document.getElementById('dt-badge').textContent = 'Teiglinge: ' + fmtDate(teiglinge);
 
   summary.style.display = '';
 }
 
-// Initialize start field with current time
 setNow();
 
-// ── MAIN FIELD SYNC ───────────────────────────────────────────────
 document.getElementById('gesamtzeit').addEventListener('input', function() {
   const g = parseFloat(this.value) || 24;
   const sz = parseFloat(document.getElementById('stockzeit').value) || 20;
