@@ -460,6 +460,76 @@
     .mode-tabs { flex-direction: column; }
     .flour-stat-grid { grid-template-columns: 1fr 1fr; }
   }
+
+  /* ── CALC DIARY PANEL ────────────────────────────────────────── */
+  .calc-diary-panel { margin-top: 1rem; }
+  .calc-flour-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.85rem; align-items: end; }
+  .calc-flour-row select {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.82rem;
+    outline: none; width: 100%; cursor: pointer;
+  }
+  .calc-hyd-suggestion {
+    padding: 0.5rem 0.9rem; background: var(--accent-glow); border: 1px solid var(--accent-dim);
+    border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 0.74rem;
+    color: var(--accent); margin-bottom: 0.85rem; display: none;
+  }
+  .add-diary-btn {
+    width: 100%; padding: 0.85rem; background: transparent; border: 1px solid var(--accent-dim);
+    border-radius: var(--radius); color: var(--accent); font-family: 'Syne', sans-serif;
+    font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .add-diary-btn:hover:not(.locked) { background: var(--accent-glow); border-color: var(--accent); }
+  .add-diary-btn.locked { opacity: 0.45; }
+  .calc-diary-msg { text-align: center; font-family: 'DM Mono', monospace; font-size: 0.74rem; min-height: 1.2em; margin-top: 0.5rem; color: var(--text-muted); }
+  .calc-diary-msg.success { color: var(--green); }
+  .calc-diary-msg.error { color: var(--red); }
+
+  /* ── DIARY INCOMPLETE BADGE ──────────────────────────────────── */
+  .diary-card.incomplete { border-left: 3px solid #b89040; }
+  .diary-incomplete-badge {
+    font-family: 'DM Mono', monospace; font-size: 0.62rem; color: #b89040;
+    background: rgba(184,144,64,0.12); border: 1px solid rgba(184,144,64,0.3);
+    border-radius: 4px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; vertical-align: middle;
+  }
+
+  /* ── RATING SLIDER ───────────────────────────────────────────── */
+  .rating-section-header { display: flex; align-items: center; justify-content: space-between; }
+  .rating-reset-btn {
+    background: none; border: none; color: var(--text-dim); font-family: 'DM Mono', monospace;
+    font-size: 0.68rem; cursor: pointer; padding: 0; letter-spacing: 0.03em;
+  }
+  .rating-reset-btn:hover { color: var(--text-muted); }
+  .rating-slider-wrap { display: flex; align-items: center; gap: 0.75rem; margin: 0.5rem 0 0.25rem; }
+  .rating-slider-wrap input[type="range"] {
+    flex: 1; -webkit-appearance: none; appearance: none; height: 4px;
+    background: var(--border); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .rating-slider-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg-card);
+  }
+  .rating-slider-wrap input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 2px solid var(--bg-card);
+  }
+  .rating-slider-end { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+  .rating-slider-label { font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--text-muted); min-height: 1.2em; }
+
+  /* ── CATEGORY RATING BUTTONS ─────────────────────────────────── */
+  .rating-categories { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.5rem; }
+  .rating-cat-label { font-size: 0.7rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+  .tristate-group, .bipolar-group, .technique-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tristate-btn, .bipolar-btn, .technique-btn {
+    padding: 0.38rem 0.85rem; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-muted); font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; cursor: pointer; transition: all 0.15s; letter-spacing: 0.02em;
+  }
+  .tristate-btn:hover, .bipolar-btn:hover, .technique-btn:hover { border-color: var(--border-focus); color: var(--text); }
+  .tristate-btn.selected, .bipolar-btn.selected, .technique-btn.selected {
+    background: var(--accent-glow); border-color: var(--accent-dim); color: var(--accent);
+  }
 </style>
 </head>
 <body>
@@ -637,6 +707,31 @@
     <div class="protocol" id="protocol"></div>
   </div>
 
+  <!-- CALC → DIARY PANEL -->
+  <div class="calc-diary-panel" id="rechner-diary-panel" style="display:none">
+    <div class="card">
+      <div class="card-title">// Rezept ins Diary aufnehmen</div>
+      <div class="calc-flour-row">
+        <div class="field">
+          <label>Mehl <em>(optional)</em></label>
+          <select id="calc-flour" onchange="updateCalcHydration()">
+            <option value="">— Mehl wählen —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hydration</label>
+          <div class="input-wrap">
+            <input type="number" id="calc-hydration" min="50" max="85" step="1" value="65">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="calc-hyd-suggestion" id="calc-hyd-suggestion"></div>
+      <button class="add-diary-btn" id="calc-add-diary-btn" onclick="addToDiaryFromCalc()">Zum Diary hinzufügen →</button>
+      <div class="calc-diary-msg" id="calc-diary-msg"></div>
+    </div>
+  </div>
+
   </div> <!-- /view-rechner -->
 
   <!-- ═══════════════════ VIEW: MEHLE ═══════════════════ -->
@@ -712,7 +807,7 @@
       <div class="dash-card">
         <div class="dash-card-title">// Ø Bewertung</div>
         <div class="dash-stat-big" id="dash-avg-rating">—</div>
-        <div class="dash-stat-label">von 10 möglichen Punkten</div>
+        <div class="dash-stat-label">von −3 bis +3 · 0 = Perfekt</div>
       </div>
       <div class="dash-card">
         <div class="dash-card-title">// Top-Mehl</div>
@@ -808,11 +903,70 @@
         <label>Fazit / Learnings</label>
         <textarea id="entry-fazit"></textarea>
       </div>
-      <div class="modal-field">
-        <label>Rating (1–10)</label>
-        <input type="number" id="entry-rating" min="1" max="10" step="1">
+      <input type="hidden" id="entry-flour-id">
+      <div class="modal-field full">
+        <div class="rating-section-header">
+          <label>Gesamtbewertung</label>
+          <button type="button" class="rating-reset-btn" id="rating-reset-btn" onclick="clearRatingOverall()" style="display:none">× zurücksetzen</button>
+        </div>
+        <div class="rating-slider-wrap">
+          <span class="rating-slider-end">−3</span>
+          <input type="range" min="-3" max="3" step="1" value="0" id="entry-rating-overall" oninput="onRatingSliderInput(this.value)">
+          <span class="rating-slider-end">+3</span>
+        </div>
+        <div class="rating-slider-label" id="rating-overall-label">Schieber bewegen um zu bewerten</div>
       </div>
-      <div class="modal-field" style="justify-content:flex-end">
+      <div class="modal-field full" style="border-top:1px solid var(--border);padding-top:0.85rem;margin-top:0.1rem">
+        <label style="margin-bottom:0.5rem;display:block">Kategorien <em style="color:var(--text-dim);font-weight:400">(optional)</em></label>
+        <div class="rating-categories">
+          <div>
+            <div class="rating-cat-label">Kneten + Hydration</div>
+            <div class="tristate-group" id="rcat-kneten">
+              <button type="button" class="tristate-btn" data-val="-1" onclick="setTristate('kneten_hydration',-1,this)">zu fest</button>
+              <button type="button" class="tristate-btn" data-val="0" onclick="setTristate('kneten_hydration',0,this)">perfekt</button>
+              <button type="button" class="tristate-btn" data-val="1" onclick="setTristate('kneten_hydration',1,this)">zu weich</button>
+            </div>
+          </div>
+          <div>
+            <div class="rating-cat-label">Kneettechnik</div>
+            <div class="technique-group" id="rcat-technique">
+              <button type="button" class="technique-btn" data-val="hand" onclick="setTechnique('hand',this)">Hand</button>
+              <button type="button" class="technique-btn" data-val="handmaschine" onclick="setTechnique('handmaschine',this)">Handknetmaschine</button>
+              <button type="button" class="technique-btn" data-val="teigmaschine" onclick="setTechnique('teigmaschine',this)">Teigknetmaschine</button>
+            </div>
+          </div>
+          <div>
+            <div class="rating-cat-label">Stockgare</div>
+            <div class="bipolar-group" id="rcat-stockgare">
+              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('stockgare_ok',false,this)">schlecht</button>
+              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('stockgare_ok',true,this)">gut</button>
+            </div>
+          </div>
+          <div>
+            <div class="rating-cat-label">Stückgare</div>
+            <div class="bipolar-group" id="rcat-stueckgare">
+              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('stueckgare_ok',false,this)">schlecht</button>
+              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('stueckgare_ok',true,this)">gut</button>
+            </div>
+          </div>
+          <div>
+            <div class="rating-cat-label">Hydration + Gluten</div>
+            <div class="tristate-group" id="rcat-hydration-gluten">
+              <button type="button" class="tristate-btn" data-val="-1" onclick="setTristate('hydration_gluten',-1,this)">zu fest</button>
+              <button type="button" class="tristate-btn" data-val="0" onclick="setTristate('hydration_gluten',0,this)">perfekt</button>
+              <button type="button" class="tristate-btn" data-val="1" onclick="setTristate('hydration_gluten',1,this)">zu weich</button>
+            </div>
+          </div>
+          <div>
+            <div class="rating-cat-label">Leoparding</div>
+            <div class="bipolar-group" id="rcat-leoparding">
+              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('leoparding_ok',false,this)">kaum ausgeprägt</button>
+              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('leoparding_ok',true,this)">perfekt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-field" style="justify-content:flex-end;margin-top:0.1rem">
         <label class="modal-checkbox">
           <input type="checkbox" id="entry-istop" style="width:auto">
           Als TOP markieren
@@ -838,6 +992,10 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
 let diaryEntries = [];
 let authMode = 'login'; // 'login' | 'signup'
+let lastCalcResult = null;
+let modalRatingState = {};
+
+const RATING_LABELS = {'-3':'Enttäuschend','-2':'Schlecht','-1':'Unter Erwartung','0':'Perfekt (Baseline)','1':'Gut','2':'Sehr gut','3':'Ausgezeichnet'};
 
 // ════════════════════════════════════════════════════════════
 // FLOUR DATA
@@ -1123,6 +1281,7 @@ function updateAuthUI() {
       }
     }
   });
+  updateCalcDiaryBtn();
 }
 
 function navLockedClick() {
@@ -1143,6 +1302,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   initFlourPage();
+  initCalcDiaryPanel();
+
+  // Update hydration suggestion when Stückgare temp changes (panel may be visible)
+  document.getElementById('stuecktemp').addEventListener('input', updateCalcHydration);
 });
 
 // Check existing session on load
@@ -1196,29 +1359,34 @@ function renderDiaryList() {
 
   if (sortMode === 'date-desc') entries.sort((a,b) => new Date(b.entry_date) - new Date(a.entry_date));
   if (sortMode === 'date-asc') entries.sort((a,b) => new Date(a.entry_date) - new Date(b.entry_date));
-  if (sortMode === 'rating-desc') entries.sort((a,b) => (b.rating||0) - (a.rating||0));
+  if (sortMode === 'rating-desc') entries.sort((a,b) => (getEffectiveRating(b) ?? -4) - (getEffectiveRating(a) ?? -4));
 
   if (entries.length === 0) {
     list.innerHTML = '<div class="empty-state">Keine Einträge gefunden. Leg deinen ersten Versuch an →</div>';
     return;
   }
 
-  list.innerHTML = entries.map(e => `
-    <div class="diary-card ${e.is_top ? 'is-top' : ''}" onclick="openEntryModal('${e.id}')">
-      <div class="diary-card-head">
-        <div class="diary-card-title">${e.is_top ? '<span class="star">★</span>' : ''}${escapeHtml(e.entry_label || e.mehl)}</div>
-        <div class="diary-card-date">${formatDateDE(e.entry_date)}</div>
-      </div>
-      <div class="diary-card-meta">
-        <span><b>${escapeHtml(e.mehl)}</b></span>
-        <span>${e.hydration}% Hydration</span>
-        <span>${e.hefe}g Hefe</span>
-        <span>${e.gehzeit_stunden}h Gehzeit</span>
-        ${e.rating ? `<span class="diary-card-rating">⭐ ${e.rating}/10</span>` : ''}
-      </div>
-      ${e.fazit ? `<div class="diary-card-text">${escapeHtml(e.fazit)}</div>` : (e.bewertung ? `<div class="diary-card-text">${escapeHtml(e.bewertung).slice(0,160)}${e.bewertung.length>160?'…':''}</div>` : '')}
-    </div>
-  `).join('');
+  list.innerHTML = entries.map(e => {
+    const r = getEffectiveRating(e);
+    const rStr = r != null ? `<span class="diary-card-rating">⭐ ${r >= 0 ? '+' : ''}${r}</span>` : '';
+    const isIncomplete = e.is_complete === false;
+    const badge = isIncomplete ? '<span class="diary-incomplete-badge">⚠ Bewertung ausstehend</span>' : '';
+    return `
+      <div class="diary-card ${e.is_top ? 'is-top' : ''} ${isIncomplete ? 'incomplete' : ''}" onclick="openEntryModal('${e.id}')">
+        <div class="diary-card-head">
+          <div class="diary-card-title">${e.is_top ? '<span class="star">★</span>' : ''}${escapeHtml(e.entry_label || e.mehl)}${badge}</div>
+          <div class="diary-card-date">${formatDateDE(e.entry_date)}</div>
+        </div>
+        <div class="diary-card-meta">
+          <span><b>${escapeHtml(e.mehl)}</b></span>
+          ${e.hydration != null ? `<span>${e.hydration}% Hydration</span>` : ''}
+          ${e.hefe != null ? `<span>${e.hefe}g Hefe</span>` : ''}
+          ${e.gehzeit_stunden != null ? `<span>${e.gehzeit_stunden}h Gehzeit</span>` : ''}
+          ${rStr}
+        </div>
+        ${e.fazit ? `<div class="diary-card-text">${escapeHtml(e.fazit)}</div>` : (e.bewertung ? `<div class="diary-card-text">${escapeHtml(e.bewertung).slice(0,160)}${e.bewertung.length>160?'…':''}</div>` : '')}
+      </div>`;
+  }).join('');
 }
 
 function formatDateDE(dateStr) {
@@ -1240,19 +1408,21 @@ function openEntryModal(id) {
     document.getElementById('entry-date').value = e.entry_date;
     document.getElementById('entry-label').value = e.entry_label || '';
     document.getElementById('entry-mehl').value = e.mehl;
-    document.getElementById('entry-hydration').value = e.hydration;
+    document.getElementById('entry-hydration').value = e.hydration != null ? e.hydration : '';
     document.getElementById('entry-salz').value = e.salz || '';
-    document.getElementById('entry-hefe').value = e.hefe;
-    document.getElementById('entry-gehzeit').value = e.gehzeit_stunden;
+    document.getElementById('entry-hefe').value = e.hefe != null ? e.hefe : '';
+    document.getElementById('entry-gehzeit').value = e.gehzeit_stunden != null ? e.gehzeit_stunden : '';
     document.getElementById('entry-bewertung').value = e.bewertung || '';
     document.getElementById('entry-fazit').value = e.fazit || '';
-    document.getElementById('entry-rating').value = e.rating || '';
     document.getElementById('entry-istop').checked = !!e.is_top;
+    document.getElementById('entry-flour-id').value = e.flour_id || '';
+    populateRatingUI(e);
   } else {
     document.getElementById('entry-id').value = '';
     document.getElementById('entry-date').value = toLocalISO(new Date()).slice(0,10);
-    ['entry-label','entry-mehl','entry-hydration','entry-salz','entry-hefe','entry-gehzeit','entry-bewertung','entry-fazit','entry-rating'].forEach(id2 => document.getElementById(id2).value = '');
+    ['entry-label','entry-mehl','entry-hydration','entry-salz','entry-hefe','entry-gehzeit','entry-bewertung','entry-fazit','entry-flour-id'].forEach(id2 => document.getElementById(id2).value = '');
     document.getElementById('entry-istop').checked = false;
+    clearRatingUI();
   }
   modal.classList.add('active');
 }
@@ -1263,18 +1433,27 @@ function closeEntryModal() {
 
 async function saveEntry() {
   const id = document.getElementById('entry-id').value;
+  const ratingOverall = modalRatingState._ratingSet ? modalRatingState._ratingValue : null;
   const payload = {
     entry_date: document.getElementById('entry-date').value,
     entry_label: document.getElementById('entry-label').value || null,
     mehl: document.getElementById('entry-mehl').value,
+    flour_id: document.getElementById('entry-flour-id').value || null,
     hydration: parseFloat(document.getElementById('entry-hydration').value) || null,
     salz: parseFloat(document.getElementById('entry-salz').value) || null,
     hefe: parseFloat(document.getElementById('entry-hefe').value) || null,
     gehzeit_stunden: parseFloat(document.getElementById('entry-gehzeit').value) || null,
     bewertung: document.getElementById('entry-bewertung').value || null,
     fazit: document.getElementById('entry-fazit').value || null,
-    rating: document.getElementById('entry-rating').value ? parseInt(document.getElementById('entry-rating').value) : null,
     is_top: document.getElementById('entry-istop').checked,
+    rating_overall: ratingOverall,
+    kneten_hydration: modalRatingState.kneten_hydration ?? null,
+    knead_technique: modalRatingState.knead_technique ?? null,
+    stockgare_ok: modalRatingState.stockgare_ok ?? null,
+    stueckgare_ok: modalRatingState.stueckgare_ok ?? null,
+    hydration_gluten: modalRatingState.hydration_gluten ?? null,
+    leoparding_ok: modalRatingState.leoparding_ok ?? null,
+    is_complete: ratingOverall != null,
   };
 
   if (!payload.mehl || !payload.entry_date) {
@@ -1309,17 +1488,17 @@ async function deleteEntry() {
 
 // ── DASHBOARD ─────────────────────────────────────────────────
 function renderDashboard() {
-  const entries = diaryEntries.filter(e => e.rating != null);
+  const entries = diaryEntries.filter(e => getEffectiveRating(e) != null);
 
   document.getElementById('dash-total').textContent = diaryEntries.length;
 
-  const avgRating = entries.length ? (entries.reduce((s,e) => s + e.rating, 0) / entries.length).toFixed(1) : '—';
-  document.getElementById('dash-avg-rating').textContent = avgRating;
+  const avgR = entries.length ? entries.reduce((s,e) => s + getEffectiveRating(e), 0) / entries.length : null;
+  document.getElementById('dash-avg-rating').textContent = avgR != null ? `${avgR >= 0 ? '+' : ''}${avgR.toFixed(1)}` : '—';
 
   const byMehl = {};
   entries.forEach(e => {
     if (!byMehl[e.mehl]) byMehl[e.mehl] = [];
-    byMehl[e.mehl].push(e.rating);
+    byMehl[e.mehl].push(getEffectiveRating(e));
   });
   const mehlStats = Object.entries(byMehl)
     .map(([mehl, ratings]) => ({ mehl, avg: ratings.reduce((a,b)=>a+b,0)/ratings.length, count: ratings.length }))
@@ -1327,13 +1506,13 @@ function renderDashboard() {
 
   if (mehlStats.length) {
     document.getElementById('dash-best-mehl').textContent = mehlStats[0].mehl;
-    document.getElementById('dash-best-mehl-sub').textContent = `Ø ${mehlStats[0].avg.toFixed(1)}/10 · ${mehlStats[0].count} Versuch${mehlStats[0].count>1?'e':''}`;
+    document.getElementById('dash-best-mehl-sub').textContent = `Ø ${mehlStats[0].avg >= 0 ? '+' : ''}${mehlStats[0].avg.toFixed(1)} · ${mehlStats[0].count} Versuch${mehlStats[0].count>1?'e':''}`;
   } else {
     document.getElementById('dash-best-mehl').textContent = '—';
   }
 
   document.getElementById('dash-mehl-ranking').innerHTML = mehlStats.length
-    ? mehlStats.map(m => `<div class="dash-rank"><span class="dash-rank-name">${escapeHtml(m.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">(${m.count}x)</span></span><span class="dash-rank-score">${m.avg.toFixed(1)}</span></div>`).join('')
+    ? mehlStats.map(m => `<div class="dash-rank"><span class="dash-rank-name">${escapeHtml(m.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">(${m.count}x)</span></span><span class="dash-rank-score">${m.avg >= 0 ? '+' : ''}${m.avg.toFixed(1)}</span></div>`).join('')
     : '<div class="empty-state" style="padding:1rem">Noch keine bewerteten Einträge</div>';
 
   const hydBuckets = {};
@@ -1341,24 +1520,25 @@ function renderDashboard() {
     if (!e.hydration) return;
     const bucket = Math.round(e.hydration / 2) * 2;
     if (!hydBuckets[bucket]) hydBuckets[bucket] = [];
-    hydBuckets[bucket].push(e.rating);
+    hydBuckets[bucket].push(getEffectiveRating(e));
   });
   const hydStats = Object.entries(hydBuckets)
     .map(([h, ratings]) => ({ h, avg: ratings.reduce((a,b)=>a+b,0)/ratings.length, count: ratings.length }))
     .sort((a,b) => b.avg - a.avg);
 
   document.getElementById('dash-hydration').innerHTML = hydStats.length
-    ? hydStats.map(h => `<div class="dash-rank"><span class="dash-rank-name">${h.h}% <span style="color:var(--text-dim);font-size:0.7rem">(${h.count}x)</span></span><span class="dash-rank-score">${h.avg.toFixed(1)}</span></div>`).join('')
+    ? hydStats.map(h => `<div class="dash-rank"><span class="dash-rank-name">${h.h}% <span style="color:var(--text-dim);font-size:0.7rem">(${h.count}x)</span></span><span class="dash-rank-score">${h.avg >= 0 ? '+' : ''}${h.avg.toFixed(1)}</span></div>`).join('')
     : '<div class="empty-state" style="padding:1rem">Noch keine Daten</div>';
 
-  const top5 = entries.slice().sort((a,b) => b.rating - a.rating).slice(0,5);
+  const top5 = entries.slice().sort((a,b) => getEffectiveRating(b) - getEffectiveRating(a)).slice(0,5);
   document.getElementById('dash-top5').innerHTML = top5.length
-    ? top5.map(e => `
-        <div class="dash-rank">
-          <span class="dash-rank-name">${e.is_top ? '★ ' : ''}${escapeHtml(e.entry_label || e.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">· ${escapeHtml(e.mehl)} · ${e.hydration}% · ${e.gehzeit_stunden}h</span></span>
-          <span class="dash-rank-score">${e.rating}/10</span>
-        </div>
-      `).join('')
+    ? top5.map(e => {
+        const r = getEffectiveRating(e);
+        return `<div class="dash-rank">
+          <span class="dash-rank-name">${e.is_top ? '★ ' : ''}${escapeHtml(e.entry_label || e.mehl)} <span style="color:var(--text-dim);font-size:0.7rem">· ${escapeHtml(e.mehl)}${e.hydration != null ? ' · ' + e.hydration + '%' : ''}${e.gehzeit_stunden != null ? ' · ' + e.gehzeit_stunden + 'h' : ''}</span></span>
+          <span class="dash-rank-score">${r >= 0 ? '+' : ''}${r}</span>
+        </div>`;
+      }).join('')
     : '<div class="empty-state" style="padding:1rem">Noch keine bewerteten Einträge</div>';
 }
 
@@ -1496,7 +1676,9 @@ function calculate() {
     }
   }
 
+  lastCalcResult = { hefe: hefeTotalG };
   renderResult(result, protocol);
+  showCalcDiaryPanel();
 }
 
 function getTimestamps(stockH, stueckH) {
@@ -1694,6 +1876,205 @@ document.getElementById('stockzeit').addEventListener('input', function() {
   document.getElementById('stueckzeit').value = rest;
   if (sz + rest > g) document.getElementById('gesamtzeit').value = sz + rest;
 });
+
+// ── CALC → DIARY ──────────────────────────────────────────────
+function suggestHydration(flour, stuecktemp) {
+  if (!flour || !flour.hydration) return null;
+  const parts = flour.hydration.replace('%','').split(/[–\-]/);
+  if (parts.length < 2) return null;
+  const hydMin = parseFloat(parts[0]);
+  const hydMax = parseFloat(parts[1]);
+  if (isNaN(hydMin) || isNaN(hydMax)) return null;
+  const midpoint = (hydMin + hydMax) / 2;
+  const adjustment = (22 - stuecktemp) * 0.4;
+  const suggested = Math.round(Math.max(hydMin - 3, Math.min(hydMax + 3, midpoint + adjustment)));
+  return { suggested, hydMin, hydMax };
+}
+
+function initCalcDiaryPanel() {
+  const sel = document.getElementById('calc-flour');
+  sel.innerHTML = '<option value="">— Mehl wählen —</option>' +
+    FLOURS.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+}
+
+function showCalcDiaryPanel() {
+  document.getElementById('rechner-diary-panel').style.display = '';
+  updateCalcHydration();
+  updateCalcDiaryBtn();
+}
+
+function updateCalcDiaryBtn() {
+  const btn = document.getElementById('calc-add-diary-btn');
+  if (!btn) return;
+  if (currentUser) {
+    btn.classList.remove('locked');
+    btn.textContent = 'Zum Diary hinzufügen →';
+  } else {
+    btn.classList.add('locked');
+    btn.textContent = '🔒 Zum Diary hinzufügen';
+  }
+}
+
+function updateCalcHydration() {
+  const panel = document.getElementById('rechner-diary-panel');
+  if (!panel || panel.style.display === 'none') return;
+  const flourId = document.getElementById('calc-flour').value;
+  const stuecktemp = parseFloat(document.getElementById('stuecktemp').value) || 20;
+  const suggEl = document.getElementById('calc-hyd-suggestion');
+  if (!flourId) { suggEl.style.display = 'none'; return; }
+  const flour = FLOURS.find(f => f.id === flourId);
+  if (!flour) { suggEl.style.display = 'none'; return; }
+  const res = suggestHydration(flour, stuecktemp);
+  if (!res) { suggEl.style.display = 'none'; return; }
+  const { suggested, hydMin, hydMax } = res;
+  document.getElementById('calc-hydration').value = suggested;
+  const tempLabel = stuecktemp >= 26 ? 'warm' : stuecktemp <= 20 ? 'kühl' : 'mittel';
+  suggEl.textContent = `Empfehlung: ${hydMin}–${hydMax}% (Stückgare ${stuecktemp}°C, ${tempLabel}) → ${suggested}%`;
+  suggEl.style.display = '';
+}
+
+async function addToDiaryFromCalc() {
+  const btn = document.getElementById('calc-add-diary-btn');
+  if (btn.classList.contains('locked')) { openAuthModal(); return; }
+  if (!lastCalcResult) return;
+
+  const flourId = document.getElementById('calc-flour').value;
+  const flour = flourId ? FLOURS.find(f => f.id === flourId) : null;
+  const hydration = parseFloat(document.getElementById('calc-hydration').value) || null;
+  const gesamtzeit = parseFloat(document.getElementById('gesamtzeit').value) || null;
+  const msgEl = document.getElementById('calc-diary-msg');
+
+  btn.disabled = true;
+  msgEl.textContent = '';
+  msgEl.className = 'calc-diary-msg';
+
+  const { error } = await sb.from('diary_entries').insert({
+    entry_date: toLocalISO(new Date()).slice(0, 10),
+    mehl: flour ? flour.name : '—',
+    flour_id: flourId || null,
+    hydration,
+    hefe: lastCalcResult.hefe != null ? parseFloat(lastCalcResult.hefe.toFixed(2)) : null,
+    gehzeit_stunden: gesamtzeit,
+    salz: null, entry_label: null, bewertung: null, fazit: null,
+    is_top: false, is_complete: false, rating_overall: null,
+    kneten_hydration: null, knead_technique: null,
+    stockgare_ok: null, stueckgare_ok: null,
+    hydration_gluten: null, leoparding_ok: null,
+    user_id: currentUser.id,
+  });
+
+  btn.disabled = false;
+  if (error) {
+    msgEl.className = 'calc-diary-msg error';
+    msgEl.textContent = 'Fehler: ' + error.message;
+    return;
+  }
+  msgEl.className = 'calc-diary-msg success';
+  msgEl.textContent = '✓ Hinzugefügt — Bewertung später im Diary ergänzen.';
+  await loadDiaryEntries();
+  setTimeout(() => { msgEl.textContent = ''; msgEl.className = 'calc-diary-msg'; }, 5000);
+}
+
+// ── RATING UI HELPERS ─────────────────────────────────────────
+function getEffectiveRating(e) {
+  if (e.rating_overall != null) return e.rating_overall;
+  if (e.rating != null) {
+    if (e.rating <= 2) return -3;
+    if (e.rating <= 4) return -2;
+    if (e.rating === 5) return -1;
+    if (e.rating === 6) return 0;
+    if (e.rating === 7) return 1;
+    if (e.rating === 8) return 2;
+    return 3;
+  }
+  return null;
+}
+
+function onRatingSliderInput(val) {
+  const v = parseInt(val);
+  modalRatingState._ratingSet = true;
+  modalRatingState._ratingValue = v;
+  document.getElementById('rating-overall-label').textContent = `${v >= 0 ? '+' : ''}${v} — ${RATING_LABELS[String(v)]}`;
+  document.getElementById('rating-reset-btn').style.display = '';
+}
+
+function clearRatingOverall() {
+  document.getElementById('entry-rating-overall').value = 0;
+  document.getElementById('rating-overall-label').textContent = 'Schieber bewegen um zu bewerten';
+  document.getElementById('rating-reset-btn').style.display = 'none';
+  modalRatingState._ratingSet = false;
+  modalRatingState._ratingValue = null;
+}
+
+function clearRatingUI() {
+  clearRatingOverall();
+  ['rcat-kneten','rcat-technique','rcat-stockgare','rcat-stueckgare','rcat-hydration-gluten','rcat-leoparding'].forEach(id => {
+    const g = document.getElementById(id);
+    if (g) g.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  });
+  modalRatingState = { _ratingSet: false, _ratingValue: null, kneten_hydration: null, knead_technique: null, stockgare_ok: null, stueckgare_ok: null, hydration_gluten: null, leoparding_ok: null };
+}
+
+function populateRatingUI(e) {
+  if (e.rating_overall != null) {
+    const v = e.rating_overall;
+    document.getElementById('entry-rating-overall').value = v;
+    document.getElementById('rating-overall-label').textContent = `${v >= 0 ? '+' : ''}${v} — ${RATING_LABELS[String(v)]}`;
+    document.getElementById('rating-reset-btn').style.display = '';
+    modalRatingState._ratingSet = true;
+    modalRatingState._ratingValue = v;
+  } else {
+    clearRatingOverall();
+  }
+  const setGroup = (groupId, val) => {
+    const g = document.getElementById(groupId);
+    if (!g) return;
+    g.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+    if (val == null) return;
+    const btn = g.querySelector(`[data-val="${val}"]`);
+    if (btn) btn.classList.add('selected');
+  };
+  setGroup('rcat-kneten', e.kneten_hydration);
+  setGroup('rcat-technique', e.knead_technique);
+  setGroup('rcat-stockgare', e.stockgare_ok);
+  setGroup('rcat-stueckgare', e.stueckgare_ok);
+  setGroup('rcat-hydration-gluten', e.hydration_gluten);
+  setGroup('rcat-leoparding', e.leoparding_ok);
+  modalRatingState = {
+    _ratingSet: e.rating_overall != null,
+    _ratingValue: e.rating_overall ?? null,
+    kneten_hydration: e.kneten_hydration ?? null,
+    knead_technique: e.knead_technique ?? null,
+    stockgare_ok: e.stockgare_ok ?? null,
+    stueckgare_ok: e.stueckgare_ok ?? null,
+    hydration_gluten: e.hydration_gluten ?? null,
+    leoparding_ok: e.leoparding_ok ?? null,
+  };
+}
+
+function setTristate(field, val, btn) {
+  const group = btn.closest('.tristate-group');
+  const wasSelected = btn.classList.contains('selected');
+  group.querySelectorAll('.tristate-btn').forEach(b => b.classList.remove('selected'));
+  if (!wasSelected) { btn.classList.add('selected'); modalRatingState[field] = val; }
+  else { modalRatingState[field] = null; }
+}
+
+function setBipolar(field, val, btn) {
+  const group = btn.closest('.bipolar-group');
+  const wasSelected = btn.classList.contains('selected');
+  group.querySelectorAll('.bipolar-btn').forEach(b => b.classList.remove('selected'));
+  if (!wasSelected) { btn.classList.add('selected'); modalRatingState[field] = val; }
+  else { modalRatingState[field] = null; }
+}
+
+function setTechnique(val, btn) {
+  const group = btn.closest('.technique-group');
+  const wasSelected = btn.classList.contains('selected');
+  group.querySelectorAll('.technique-btn').forEach(b => b.classList.remove('selected'));
+  if (!wasSelected) { btn.classList.add('selected'); modalRatingState.knead_technique = val; }
+  else { modalRatingState.knead_technique = null; }
+}
 </script>
 </body>
 </html>
