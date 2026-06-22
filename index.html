@@ -530,6 +530,67 @@
   .tristate-btn.selected, .bipolar-btn.selected, .technique-btn.selected {
     background: var(--accent-glow); border-color: var(--accent-dim); color: var(--accent);
   }
+
+  /* ── STÜCKGARE MODE TOGGLE ───────────────────────────────────── */
+  .stueck-mode-toggle { display: flex; gap: 6px; margin-bottom: 0.5rem; }
+  .stm-btn {
+    padding: 0.28rem 0.75rem; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-muted); font-family: 'DM Mono', monospace;
+    font-size: 0.67rem; cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+  }
+  .stm-btn:hover { border-color: var(--border-focus); color: var(--text); }
+  .stm-btn.active { border-color: var(--accent-dim); background: var(--accent-glow); color: var(--accent); }
+
+  /* ── DOUGH MODE BUTTONS IN MODAL ─────────────────────────────── */
+  .dough-mode-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .dough-mode-btn {
+    flex: 1; padding: 0.5rem; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-muted); font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; cursor: pointer; transition: all 0.15s; text-align: center; letter-spacing: 0.03em;
+  }
+  .dough-mode-btn:hover { border-color: var(--border-focus); color: var(--text); }
+  .dough-mode-btn.active { border-color: var(--accent-dim); background: var(--accent-glow); color: var(--accent); }
+
+  /* ── CATEGORY RATING SLIDERS ─────────────────────────────────── */
+  .rating-cat { margin-bottom: 0.85rem; }
+  .rating-cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
+  .rating-cat-value { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 600; color: var(--accent); min-width: 2rem; text-align: right; }
+  .rating-cat-value.unset { color: var(--text-dim); font-weight: 400; }
+
+  /* ── COMPUTED SCORE DISPLAY ──────────────────────────────────── */
+  .computed-score-display {
+    font-family: 'DM Mono', monospace; font-size: 1.15rem; font-weight: 700;
+    padding: 0.1rem 0.45rem; border-radius: var(--radius-sm); min-width: 3.5rem; text-align: right;
+  }
+  .computed-score-display.score-green { color: var(--green); }
+  .computed-score-display.score-yellow { color: var(--accent); }
+  .computed-score-display.score-red { color: var(--red); }
+  .computed-score-display.score-none { color: var(--text-dim); }
+
+  /* ── ZEITPLAN IN MODAL ───────────────────────────────────────── */
+  .modal-zeitplan { background: var(--bg-input); border-radius: var(--radius-sm); padding: 0.85rem; }
+  .zeitplan-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.45rem 0.75rem; align-items: center; }
+  .zeitplan-header { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .zeitplan-label { font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--text-muted); padding: 0.2rem 0; }
+  .zeitplan-value { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); padding: 0.2rem 0; }
+  .zeitplan-input {
+    padding: 0.42rem 0.6rem; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    width: 100%; outline: none; color-scheme: dark;
+  }
+  .zeitplan-input:focus { border-color: var(--border-focus); }
+  .zeitplan-input.deviation { border-color: var(--red); color: var(--red); }
+  .zeitplan-deviation { font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--text-dim); }
+  .zeitplan-deviation.positive { color: var(--green); }
+  .zeitplan-deviation.negative { color: var(--red); }
+
+  /* ── VORTEIG SECTION IN MODAL ────────────────────────────────── */
+  .modal-vorteig-inner {
+    background: var(--pre-dough-bg); border: 1px solid var(--pre-dough-border);
+    border-radius: var(--radius-sm); padding: 0.85rem;
+  }
+  .modal-vorteig-inner .rating-cat-label { margin-bottom: 0.65rem; color: var(--accent-dim); }
+  .vorteig-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
 </style>
 </head>
 <body>
@@ -607,9 +668,18 @@
       </div>
       <div class="field">
         <label>Stückgare <em>(vor Backzeit)</em></label>
-        <div class="input-wrap">
+        <div class="stueck-mode-toggle">
+          <button type="button" class="stm-btn active" id="stm-gehzeit" onclick="setStueckMode('gehzeit')">Gehzeit</button>
+          <button type="button" class="stm-btn" id="stm-zeitpunkt" onclick="setStueckMode('zeitpunkt')">Zeitpunkt</button>
+        </div>
+        <div id="dt-stueck-wrap-gehzeit" class="input-wrap">
           <input type="number" id="dt-stueck" value="11" min="1" max="24" step="0.5" oninput="onDtChange()">
           <span class="unit">h</span>
+        </div>
+        <div id="dt-stueck-wrap-zeitpunkt" style="display:none">
+          <div class="input-wrap">
+            <input type="datetime-local" id="dt-stueck-at" oninput="onDtChange()" style="padding-right:0.9rem;color-scheme:dark">
+          </div>
         </div>
       </div>
     </div>
@@ -786,6 +856,18 @@
       <select id="diary-filter-mehl" onchange="renderDiaryList()">
         <option value="">Alle Mehle</option>
       </select>
+      <select id="diary-filter-teigart" onchange="renderDiaryList()">
+        <option value="">Alle Teigsorten</option>
+        <option value="direkt">Direktteig</option>
+        <option value="biga">Biga</option>
+        <option value="poolish">Poolish</option>
+      </select>
+      <select id="diary-filter-knetat" onchange="renderDiaryList()">
+        <option value="">Alle Knetarten</option>
+        <option value="hand">Hand</option>
+        <option value="handmaschine">Handknetmaschine</option>
+        <option value="teigmaschine">Teigknetmaschine</option>
+      </select>
       <select id="diary-filter-sort" onchange="renderDiaryList()">
         <option value="date-desc">Neueste zuerst</option>
         <option value="date-asc">Älteste zuerst</option>
@@ -866,19 +948,41 @@
   <div class="modal-box">
     <div class="modal-title" id="modal-title">Neuer Diary-Eintrag</div>
     <input type="hidden" id="entry-id">
+    <input type="hidden" id="entry-flour-id">
+    <input type="hidden" id="entry-dough-mode" value="direkt">
+    <input type="hidden" id="entry-label-num" value="">
+
+    <!-- Dough mode toggle -->
+    <div class="dough-mode-row">
+      <button type="button" class="dough-mode-btn active" data-mode="direkt" onclick="setDiaryMode('direkt',this)">⊙ Direktteig</button>
+      <button type="button" class="dough-mode-btn" data-mode="biga" onclick="setDiaryMode('biga',this)">◑ Biga</button>
+      <button type="button" class="dough-mode-btn" data-mode="poolish" onclick="setDiaryMode('poolish',this)">◐ Poolish</button>
+    </div>
+
     <div class="modal-grid">
+      <!-- Datum + Label -->
       <div class="modal-field">
         <label>Datum</label>
         <input type="date" id="entry-date">
       </div>
       <div class="modal-field">
-        <label>Label <em style="color:var(--text-dim)">(optional)</em></label>
-        <input type="text" id="entry-label" placeholder="z.B. Diary 21">
+        <label>Zusatz-Label <em style="color:var(--text-dim)">(optional)</em></label>
+        <div style="display:flex;align-items:center;gap:0.45rem">
+          <span id="entry-label-prefix" style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);white-space:nowrap;flex-shrink:0">Diary ?</span>
+          <input type="text" id="entry-label-extra" placeholder="z.B. Biga-Experiment" style="flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;outline:none">
+        </div>
       </div>
+
+      <!-- Mehl dropdown + text fallback -->
       <div class="modal-field full">
         <label>Mehl</label>
-        <input type="text" id="entry-mehl" placeholder="z.B. Farina 14 Frießinger">
+        <select id="entry-mehl-select" onchange="onModalFlourSelect()" style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.55rem 0.8rem;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;outline:none;width:100%;margin-bottom:0.35rem;cursor:pointer">
+          <option value="">— Standard-Mehle —</option>
+        </select>
+        <input type="text" id="entry-mehl" placeholder="Mehlname eingeben">
       </div>
+
+      <!-- Hydration + Salz -->
       <div class="modal-field">
         <label>Hydration (%)</label>
         <input type="number" id="entry-hydration" step="0.5">
@@ -887,6 +991,8 @@
         <label>Salz (g/kg Mehl)</label>
         <input type="number" id="entry-salz" step="0.5">
       </div>
+
+      <!-- Hefe + Gehzeit -->
       <div class="modal-field">
         <label>Hefe (g)</label>
         <input type="number" id="entry-hefe" step="0.05">
@@ -894,6 +1000,180 @@
       <div class="modal-field">
         <label>Gehzeit gesamt (h)</label>
         <input type="number" id="entry-gehzeit" step="0.5">
+      </div>
+
+      <!-- Vorteig section (conditional) -->
+      <div class="modal-field full" id="modal-vorteig-section" style="display:none">
+        <div class="modal-vorteig-inner">
+          <div class="rating-cat-label" id="vorteig-section-title">Biga-Parameter</div>
+          <div class="vorteig-fields">
+            <div class="modal-field">
+              <label id="vorteig-anteil-label">Anteil (%)</label>
+              <input type="number" id="entry-vorteig-anteil" min="10" max="100" step="5">
+            </div>
+            <div class="modal-field">
+              <label id="vorteig-zeit-label">Reifezeit (h)</label>
+              <input type="number" id="entry-vorteig-zeit" step="0.5">
+            </div>
+            <div class="modal-field">
+              <label id="vorteig-temp-label">Temperatur (°C)</label>
+              <input type="number" id="entry-vorteig-temp" step="0.5">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zeitplan section -->
+      <div class="modal-field full">
+        <div class="section-divider" style="margin:0.15rem 0 0.65rem"><span>Zeitplan</span></div>
+        <div class="modal-zeitplan">
+          <div class="zeitplan-grid">
+            <div></div>
+            <div class="zeitplan-header">Geplant</div>
+            <div class="zeitplan-header">Tatsächlich</div>
+
+            <div class="zeitplan-label">Start</div>
+            <div id="entry-planned-start-disp" class="zeitplan-value">—</div>
+            <input type="datetime-local" id="entry-actual-start" class="zeitplan-input" oninput="onActualTimeChange()">
+
+            <div class="zeitplan-label">Stückgare</div>
+            <div id="entry-planned-stueckgare-disp" class="zeitplan-value">—</div>
+            <input type="datetime-local" id="entry-actual-stueckgare" class="zeitplan-input" oninput="onActualTimeChange()">
+
+            <div class="zeitplan-label">Backen</div>
+            <div id="entry-planned-end-disp" class="zeitplan-value">—</div>
+            <input type="datetime-local" id="entry-actual-end" class="zeitplan-input" oninput="onActualTimeChange()">
+
+            <div></div>
+            <div id="entry-stueckgare-deviation" class="zeitplan-deviation" style="grid-column:2/-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gesamtbewertung (computed) -->
+      <div class="modal-field full">
+        <div class="rating-section-header">
+          <label>Gesamtbewertung <em style="color:var(--text-dim);font-weight:400">(auto-berechnet)</em></label>
+          <div class="computed-score-display score-none" id="computed-score-display">—</div>
+        </div>
+        <div class="rating-slider-label" id="rating-overall-label" style="margin-top:0.25rem">Kategorien bewerten um Score zu berechnen</div>
+      </div>
+
+      <!-- Category sliders -->
+      <div class="modal-field full" style="border-top:1px solid var(--border);padding-top:0.85rem;margin-top:0.1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <label>Kategorien <em style="color:var(--text-dim);font-weight:400">(optional)</em></label>
+          <button type="button" onclick="clearCategorySliders()" style="background:none;border:none;color:var(--text-dim);font-family:'DM Mono',monospace;font-size:0.68rem;cursor:pointer;padding:0;letter-spacing:0.02em">× Zurücksetzen</button>
+        </div>
+        <div class="rating-categories">
+          <!-- Good direction sliders (0–5) -->
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Stockgare</div>
+              <div class="rating-cat-value unset" id="rval-cat-stockgare">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-stockgare" oninput="onCatSlider('cat_stockgare',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Stückgare</div>
+              <div class="rating-cat-value unset" id="rval-cat-stueckgare">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-stueckgare" oninput="onCatSlider('cat_stueckgare',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Geschmack</div>
+              <div class="rating-cat-value unset" id="rval-cat-geschmack">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-geschmack" oninput="onCatSlider('cat_geschmack',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Luftigkeit</div>
+              <div class="rating-cat-value unset" id="rval-cat-luftigkeit">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-luftigkeit" oninput="onCatSlider('cat_luftigkeit',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Crunch</div>
+              <div class="rating-cat-value unset" id="rval-cat-crunch">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-crunch" oninput="onCatSlider('cat_crunch',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Leoparding</div>
+              <div class="rating-cat-value unset" id="rval-cat-leoparding">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end">0</span>
+              <input type="range" min="0" max="5" step="1" value="0" id="rslider-cat-leoparding" oninput="onCatSlider('cat_leoparding',+this.value)">
+              <span class="rating-slider-end">5</span>
+            </div>
+          </div>
+          <!-- Center sliders (−2 to +2) -->
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Kneten + Hydration <em style="color:var(--text-dim);font-size:0.63rem">(0 = perfekt)</em></div>
+              <div class="rating-cat-value unset" id="rval-kneten-hydration">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end" style="font-size:0.62rem">zu fest</span>
+              <input type="range" min="-2" max="2" step="1" value="0" id="rslider-kneten-hydration" oninput="onCatSlider('kneten_hydration',+this.value)">
+              <span class="rating-slider-end" style="font-size:0.62rem">zu weich</span>
+            </div>
+          </div>
+          <div class="rating-cat">
+            <div class="rating-cat-header">
+              <div class="rating-cat-label">Hydration + Gluten <em style="color:var(--text-dim);font-size:0.63rem">(0 = perfekt)</em></div>
+              <div class="rating-cat-value unset" id="rval-hydration-gluten">—</div>
+            </div>
+            <div class="rating-slider-wrap">
+              <span class="rating-slider-end" style="font-size:0.62rem">zu fest</span>
+              <input type="range" min="-2" max="2" step="1" value="0" id="rslider-hydration-gluten" oninput="onCatSlider('hydration_gluten',+this.value)">
+              <span class="rating-slider-end" style="font-size:0.62rem">zu weich</span>
+            </div>
+          </div>
+          <!-- Kneettechnik -->
+          <div class="rating-cat">
+            <div class="rating-cat-label" style="margin-bottom:0.4rem">Kneettechnik</div>
+            <div class="technique-group" id="rcat-technique">
+              <button type="button" class="technique-btn" data-val="hand" onclick="setTechnique('hand',this)">Hand</button>
+              <button type="button" class="technique-btn" data-val="handmaschine" onclick="setTechnique('handmaschine',this)">Handknetmaschine</button>
+              <button type="button" class="technique-btn" data-val="teigmaschine" onclick="setTechnique('teigmaschine',this)">Teigknetmaschine</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP + textareas at bottom -->
+      <div class="modal-field full" style="margin-top:0.1rem">
+        <label class="modal-checkbox">
+          <input type="checkbox" id="entry-istop" style="width:auto">
+          Als TOP markieren
+        </label>
       </div>
       <div class="modal-field full">
         <label>Bewertung <em style="color:var(--text-dim)">(Freitext)</em></label>
@@ -903,76 +1183,8 @@
         <label>Fazit / Learnings</label>
         <textarea id="entry-fazit"></textarea>
       </div>
-      <input type="hidden" id="entry-flour-id">
-      <div class="modal-field full">
-        <div class="rating-section-header">
-          <label>Gesamtbewertung</label>
-          <button type="button" class="rating-reset-btn" id="rating-reset-btn" onclick="clearRatingOverall()" style="display:none">× zurücksetzen</button>
-        </div>
-        <div class="rating-slider-wrap">
-          <span class="rating-slider-end">−3</span>
-          <input type="range" min="-3" max="3" step="1" value="0" id="entry-rating-overall" oninput="onRatingSliderInput(this.value)">
-          <span class="rating-slider-end">+3</span>
-        </div>
-        <div class="rating-slider-label" id="rating-overall-label">Schieber bewegen um zu bewerten</div>
-      </div>
-      <div class="modal-field full" style="border-top:1px solid var(--border);padding-top:0.85rem;margin-top:0.1rem">
-        <label style="margin-bottom:0.5rem;display:block">Kategorien <em style="color:var(--text-dim);font-weight:400">(optional)</em></label>
-        <div class="rating-categories">
-          <div>
-            <div class="rating-cat-label">Kneten + Hydration</div>
-            <div class="tristate-group" id="rcat-kneten">
-              <button type="button" class="tristate-btn" data-val="-1" onclick="setTristate('kneten_hydration',-1,this)">zu fest</button>
-              <button type="button" class="tristate-btn" data-val="0" onclick="setTristate('kneten_hydration',0,this)">perfekt</button>
-              <button type="button" class="tristate-btn" data-val="1" onclick="setTristate('kneten_hydration',1,this)">zu weich</button>
-            </div>
-          </div>
-          <div>
-            <div class="rating-cat-label">Kneettechnik</div>
-            <div class="technique-group" id="rcat-technique">
-              <button type="button" class="technique-btn" data-val="hand" onclick="setTechnique('hand',this)">Hand</button>
-              <button type="button" class="technique-btn" data-val="handmaschine" onclick="setTechnique('handmaschine',this)">Handknetmaschine</button>
-              <button type="button" class="technique-btn" data-val="teigmaschine" onclick="setTechnique('teigmaschine',this)">Teigknetmaschine</button>
-            </div>
-          </div>
-          <div>
-            <div class="rating-cat-label">Stockgare</div>
-            <div class="bipolar-group" id="rcat-stockgare">
-              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('stockgare_ok',false,this)">schlecht</button>
-              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('stockgare_ok',true,this)">gut</button>
-            </div>
-          </div>
-          <div>
-            <div class="rating-cat-label">Stückgare</div>
-            <div class="bipolar-group" id="rcat-stueckgare">
-              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('stueckgare_ok',false,this)">schlecht</button>
-              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('stueckgare_ok',true,this)">gut</button>
-            </div>
-          </div>
-          <div>
-            <div class="rating-cat-label">Hydration + Gluten</div>
-            <div class="tristate-group" id="rcat-hydration-gluten">
-              <button type="button" class="tristate-btn" data-val="-1" onclick="setTristate('hydration_gluten',-1,this)">zu fest</button>
-              <button type="button" class="tristate-btn" data-val="0" onclick="setTristate('hydration_gluten',0,this)">perfekt</button>
-              <button type="button" class="tristate-btn" data-val="1" onclick="setTristate('hydration_gluten',1,this)">zu weich</button>
-            </div>
-          </div>
-          <div>
-            <div class="rating-cat-label">Leoparding</div>
-            <div class="bipolar-group" id="rcat-leoparding">
-              <button type="button" class="bipolar-btn" data-val="false" onclick="setBipolar('leoparding_ok',false,this)">kaum ausgeprägt</button>
-              <button type="button" class="bipolar-btn" data-val="true" onclick="setBipolar('leoparding_ok',true,this)">perfekt</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-field" style="justify-content:flex-end;margin-top:0.1rem">
-        <label class="modal-checkbox">
-          <input type="checkbox" id="entry-istop" style="width:auto">
-          Als TOP markieren
-        </label>
-      </div>
     </div>
+
     <div class="modal-actions">
       <button class="modal-btn-primary" onclick="saveEntry()">Speichern</button>
       <button class="modal-btn-secondary" onclick="closeEntryModal()">Abbrechen</button>
@@ -994,8 +1206,207 @@ let diaryEntries = [];
 let authMode = 'login'; // 'login' | 'signup'
 let lastCalcResult = null;
 let modalRatingState = {};
+let stueckInputMode = 'gehzeit'; // 'gehzeit' | 'zeitpunkt'
 
 const RATING_LABELS = {'-3':'Enttäuschend','-2':'Schlecht','-1':'Unter Erwartung','0':'Perfekt (Baseline)','1':'Gut','2':'Sehr gut','3':'Ausgezeichnet'};
+
+// ── STÜCKGARE TOGGLE ──────────────────────────────────────────
+function setStueckMode(m) {
+  stueckInputMode = m;
+  document.getElementById('stm-gehzeit').classList.toggle('active', m === 'gehzeit');
+  document.getElementById('stm-zeitpunkt').classList.toggle('active', m === 'zeitpunkt');
+  document.getElementById('dt-stueck-wrap-gehzeit').style.display = m === 'gehzeit' ? '' : 'none';
+  document.getElementById('dt-stueck-wrap-zeitpunkt').style.display = m === 'zeitpunkt' ? '' : 'none';
+  onDtChange();
+}
+
+// ── DIARY MODAL: DOUGH MODE ───────────────────────────────────
+function setDiaryMode(m, btn) {
+  document.getElementById('entry-dough-mode').value = m;
+  document.querySelectorAll('.dough-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+  const sec = document.getElementById('modal-vorteig-section');
+  if (m === 'direkt') {
+    sec.style.display = 'none';
+  } else {
+    sec.style.display = '';
+    const isBiga = m === 'biga';
+    document.getElementById('vorteig-section-title').textContent = isBiga ? 'Biga-Parameter' : 'Poolish-Parameter';
+    document.getElementById('vorteig-anteil-label').textContent = isBiga ? 'Biga-Anteil (%)' : 'Poolish-Anteil (%)';
+    document.getElementById('vorteig-zeit-label').textContent = isBiga ? 'Biga-Reifezeit (h)' : 'Poolish-Reifezeit (h)';
+    document.getElementById('vorteig-temp-label').textContent = isBiga ? 'Biga-Temperatur (°C)' : 'Poolish-Temperatur (°C)';
+    if (!document.getElementById('entry-vorteig-anteil').value) {
+      document.getElementById('entry-vorteig-anteil').value = isBiga ? 60 : 30;
+      document.getElementById('entry-vorteig-zeit').value = isBiga ? 16 : 12;
+      document.getElementById('entry-vorteig-temp').value = isBiga ? 18 : 20;
+    }
+  }
+}
+
+// ── DIARY MODAL: FLOUR DROPDOWN ───────────────────────────────
+function onModalFlourSelect() {
+  const sel = document.getElementById('entry-mehl-select');
+  const val = sel.value;
+  if (!val) return;
+  if (val === '__custom__') {
+    document.getElementById('entry-mehl').value = '';
+    document.getElementById('entry-flour-id').value = '';
+    document.getElementById('entry-mehl').focus();
+    return;
+  }
+  const flour = FLOURS.find(f => f.id === val);
+  if (!flour) return;
+  document.getElementById('entry-mehl').value = flour.name;
+  document.getElementById('entry-flour-id').value = flour.id;
+}
+
+// ── LABEL GENERATION ──────────────────────────────────────────
+function generateDiaryLabel(excludeId) {
+  const nums = diaryEntries
+    .filter(e => !excludeId || e.id !== excludeId)
+    .map(e => e.entry_label?.match(/^Diary (\d+)/)?.[1])
+    .filter(Boolean)
+    .map(Number);
+  return nums.length ? Math.max(...nums) + 1 : 1;
+}
+
+// ── CATEGORY SLIDER LOGIC ─────────────────────────────────────
+function onCatSlider(field, val) {
+  modalRatingState[field] = val;
+  updateCatValueDisplay(field, val);
+  updateComputedScore();
+}
+
+function updateCatValueDisplay(field, val) {
+  const map = {
+    cat_stockgare: 'rval-cat-stockgare', cat_stueckgare: 'rval-cat-stueckgare',
+    cat_geschmack: 'rval-cat-geschmack', cat_luftigkeit: 'rval-cat-luftigkeit',
+    cat_crunch: 'rval-cat-crunch', cat_leoparding: 'rval-cat-leoparding',
+    kneten_hydration: 'rval-kneten-hydration', hydration_gluten: 'rval-hydration-gluten',
+  };
+  const el = document.getElementById(map[field]);
+  if (!el) return;
+  if (val == null) {
+    el.textContent = '—'; el.classList.add('unset');
+  } else {
+    const isCenter = field === 'kneten_hydration' || field === 'hydration_gluten';
+    el.textContent = isCenter ? (val > 0 ? '+' : '') + val : val + '/5';
+    el.classList.remove('unset');
+  }
+}
+
+function computeOverallScore() {
+  const good = ['cat_stockgare','cat_stueckgare','cat_geschmack','cat_luftigkeit','cat_crunch','cat_leoparding'];
+  const center = ['kneten_hydration','hydration_gluten'];
+  const hasAny = [...good, ...center].some(f => modalRatingState[f] != null);
+  if (!hasAny) return null;
+  const goodSum = good.reduce((s, f) => s + (modalRatingState[f] ?? 0), 0);
+  const centerSum = center.reduce((s, f) => s - Math.abs(modalRatingState[f] ?? 0), 0);
+  const raw = goodSum + centerSum;
+  const score = ((raw + 4) / 34) * 6 - 3;
+  return Math.round(Math.max(-3, Math.min(3, score)) * 10) / 10;
+}
+
+function updateComputedScore() {
+  const score = computeOverallScore();
+  const el = document.getElementById('computed-score-display');
+  const lbl = document.getElementById('rating-overall-label');
+  if (el) {
+    el.className = 'computed-score-display';
+    if (score == null) {
+      el.textContent = '—'; el.classList.add('score-none');
+      if (lbl) lbl.textContent = 'Kategorien bewerten um Score zu berechnen';
+    } else {
+      el.textContent = (score >= 0 ? '+' : '') + score;
+      el.classList.add(score > 1 ? 'score-green' : score < -1 ? 'score-red' : 'score-yellow');
+      if (lbl) lbl.textContent = RATING_LABELS[String(Math.round(score))] || '';
+    }
+  }
+}
+
+function clearCategorySliders() {
+  const good = ['cat_stockgare','cat_stueckgare','cat_geschmack','cat_luftigkeit','cat_crunch','cat_leoparding'];
+  const center = ['kneten_hydration','hydration_gluten'];
+  const sliderMap = {
+    cat_stockgare:'rslider-cat-stockgare', cat_stueckgare:'rslider-cat-stueckgare',
+    cat_geschmack:'rslider-cat-geschmack', cat_luftigkeit:'rslider-cat-luftigkeit',
+    cat_crunch:'rslider-cat-crunch', cat_leoparding:'rslider-cat-leoparding',
+    kneten_hydration:'rslider-kneten-hydration', hydration_gluten:'rslider-hydration-gluten',
+  };
+  [...good, ...center].forEach(f => {
+    modalRatingState[f] = null;
+    updateCatValueDisplay(f, null);
+    const s = document.getElementById(sliderMap[f]);
+    if (s) s.value = 0;
+  });
+  updateComputedScore();
+}
+
+function setCatSlider(field, val) {
+  modalRatingState[field] = val;
+  const sliderMap = {
+    cat_stockgare:'rslider-cat-stockgare', cat_stueckgare:'rslider-cat-stueckgare',
+    cat_geschmack:'rslider-cat-geschmack', cat_luftigkeit:'rslider-cat-luftigkeit',
+    cat_crunch:'rslider-cat-crunch', cat_leoparding:'rslider-cat-leoparding',
+    kneten_hydration:'rslider-kneten-hydration', hydration_gluten:'rslider-hydration-gluten',
+  };
+  const s = document.getElementById(sliderMap[field]);
+  if (s) s.value = val ?? 0;
+  updateCatValueDisplay(field, val);
+}
+
+// ── ZEITPLAN ACTUAL TIMES ─────────────────────────────────────
+function fmtPlannedTs(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' })
+    + ' ' + d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+}
+
+function onActualTimeChange() {
+  const pairs = [
+    { planned: '_planned_start', actual: 'entry-actual-start', dev: null },
+    { planned: '_planned_stueckgare', actual: 'entry-actual-stueckgare', dev: 'entry-stueckgare-deviation' },
+    { planned: '_planned_end', actual: 'entry-actual-end', dev: null },
+  ];
+  pairs.forEach(({ planned, actual, dev }) => {
+    const plannedTs = modalRatingState[planned];
+    const actualEl = document.getElementById(actual);
+    if (!actualEl) return;
+    if (plannedTs && actualEl.value) {
+      const diff = new Date(actualEl.value) - new Date(plannedTs);
+      actualEl.classList.toggle('deviation', Math.abs(diff) > 60000);
+      if (dev) {
+        const devEl = document.getElementById(dev);
+        if (!devEl) return;
+        if (Math.abs(diff) > 60000) {
+          const h = diff / 3600000;
+          const sign = h > 0 ? '+' : '';
+          devEl.textContent = `Basis ${sign}${h.toFixed(1)}h`;
+          devEl.className = 'zeitplan-deviation ' + (h > 0 ? 'positive' : 'negative');
+        } else {
+          devEl.textContent = ''; devEl.className = 'zeitplan-deviation';
+        }
+      }
+    } else {
+      actualEl.classList.remove('deviation');
+    }
+  });
+}
+
+// ── PLANNED TIMESTAMPS (from calculator) ──────────────────────
+function getPlannedTimestamps() {
+  const startVal = document.getElementById('dt-start').value;
+  const endVal = document.getElementById('dt-end').value;
+  if (!startVal || !endVal) return { planned_start: null, planned_stueckgare: null, planned_end: null };
+  const stueckH = parseFloat(document.getElementById('stueckzeit').value) || 0;
+  const end = new Date(endVal);
+  const stueckgareAt = new Date(end.getTime() - stueckH * 3600000);
+  return {
+    planned_start: new Date(startVal).toISOString(),
+    planned_stueckgare: stueckgareAt.toISOString(),
+    planned_end: new Date(endVal).toISOString(),
+  };
+}
 
 // ════════════════════════════════════════════════════════════
 // FLOUR DATA
@@ -1303,6 +1714,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initFlourPage();
   initCalcDiaryPanel();
+  initModalFlourSelect();
 
   // Update hydration suggestion when Stückgare temp changes (panel may be visible)
   document.getElementById('stuecktemp').addEventListener('input', updateCalcHydration);
@@ -1352,10 +1764,14 @@ function escapeHtml(str) {
 function renderDiaryList() {
   const list = document.getElementById('diary-list');
   const filterMehl = document.getElementById('diary-filter-mehl').value;
+  const filterTeigart = document.getElementById('diary-filter-teigart').value;
+  const filterKnetat = document.getElementById('diary-filter-knetat').value;
   const sortMode = document.getElementById('diary-filter-sort').value;
 
   let entries = diaryEntries.slice();
   if (filterMehl) entries = entries.filter(e => e.mehl === filterMehl);
+  if (filterTeigart) entries = entries.filter(e => (e.dough_mode || 'direkt') === filterTeigart);
+  if (filterKnetat) entries = entries.filter(e => e.knead_technique === filterKnetat);
 
   if (sortMode === 'date-desc') entries.sort((a,b) => new Date(b.entry_date) - new Date(a.entry_date));
   if (sortMode === 'date-asc') entries.sort((a,b) => new Date(a.entry_date) - new Date(b.entry_date));
@@ -1396,6 +1812,14 @@ function formatDateDE(dateStr) {
 }
 
 // ── DIARY: MODAL (Create/Edit) ────────────────────────────────
+function initModalFlourSelect() {
+  const sel = document.getElementById('entry-mehl-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Standard-Mehle —</option>' +
+    FLOURS.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('') +
+    '<option value="__custom__">Anderes Mehl (manuell)</option>';
+}
+
 function openEntryModal(id) {
   const modal = document.getElementById('entry-modal');
   const isEdit = !!id;
@@ -1406,22 +1830,95 @@ function openEntryModal(id) {
     const e = diaryEntries.find(x => x.id === id);
     document.getElementById('entry-id').value = e.id;
     document.getElementById('entry-date').value = e.entry_date;
-    document.getElementById('entry-label').value = e.entry_label || '';
-    document.getElementById('entry-mehl').value = e.mehl;
+    document.getElementById('entry-mehl').value = e.mehl || '';
     document.getElementById('entry-hydration').value = e.hydration != null ? e.hydration : '';
-    document.getElementById('entry-salz').value = e.salz || '';
+    document.getElementById('entry-salz').value = e.salz != null ? e.salz : '';
     document.getElementById('entry-hefe').value = e.hefe != null ? e.hefe : '';
     document.getElementById('entry-gehzeit').value = e.gehzeit_stunden != null ? e.gehzeit_stunden : '';
     document.getElementById('entry-bewertung').value = e.bewertung || '';
     document.getElementById('entry-fazit').value = e.fazit || '';
     document.getElementById('entry-istop').checked = !!e.is_top;
     document.getElementById('entry-flour-id').value = e.flour_id || '';
+
+    // Label parsing
+    const match = (e.entry_label || '').match(/^Diary (\d+)(?:\s*[-–]\s*(.*))?$/);
+    if (match) {
+      document.getElementById('entry-label-num').value = match[1];
+      document.getElementById('entry-label-prefix').textContent = `Diary ${match[1]}`;
+      document.getElementById('entry-label-extra').value = match[2] || '';
+    } else {
+      document.getElementById('entry-label-num').value = '';
+      document.getElementById('entry-label-prefix').textContent = '';
+      document.getElementById('entry-label-extra').value = e.entry_label || '';
+    }
+
+    // Flour select sync
+    const sel = document.getElementById('entry-mehl-select');
+    sel.value = e.flour_id && FLOURS.find(f => f.id === e.flour_id) ? e.flour_id : '';
+
+    // Dough mode
+    const dm = e.dough_mode || 'direkt';
+    document.getElementById('entry-dough-mode').value = dm;
+    document.querySelectorAll('.dough-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === dm));
+    if (dm !== 'direkt') {
+      const isBiga = dm === 'biga';
+      document.getElementById('modal-vorteig-section').style.display = '';
+      document.getElementById('vorteig-section-title').textContent = isBiga ? 'Biga-Parameter' : 'Poolish-Parameter';
+      document.getElementById('vorteig-anteil-label').textContent = isBiga ? 'Biga-Anteil (%)' : 'Poolish-Anteil (%)';
+      document.getElementById('vorteig-zeit-label').textContent = isBiga ? 'Biga-Reifezeit (h)' : 'Poolish-Reifezeit (h)';
+      document.getElementById('vorteig-temp-label').textContent = isBiga ? 'Biga-Temperatur (°C)' : 'Poolish-Temperatur (°C)';
+      document.getElementById('entry-vorteig-anteil').value = e.vorteig_anteil ?? '';
+      document.getElementById('entry-vorteig-zeit').value = e.vorteig_zeit ?? '';
+      document.getElementById('entry-vorteig-temp').value = e.vorteig_temp ?? '';
+    } else {
+      document.getElementById('modal-vorteig-section').style.display = 'none';
+    }
+
+    // Zeitplan
+    modalRatingState._planned_start = e.planned_start || null;
+    modalRatingState._planned_stueckgare = e.planned_stueckgare || null;
+    modalRatingState._planned_end = e.planned_end || null;
+    document.getElementById('entry-planned-start-disp').textContent = fmtPlannedTs(e.planned_start);
+    document.getElementById('entry-planned-stueckgare-disp').textContent = fmtPlannedTs(e.planned_stueckgare);
+    document.getElementById('entry-planned-end-disp').textContent = fmtPlannedTs(e.planned_end);
+    document.getElementById('entry-actual-start').value = e.actual_start ? toLocalISO(new Date(e.actual_start)) : '';
+    document.getElementById('entry-actual-stueckgare').value = e.actual_stueckgare ? toLocalISO(new Date(e.actual_stueckgare)) : '';
+    document.getElementById('entry-actual-end').value = e.actual_end ? toLocalISO(new Date(e.actual_end)) : '';
+    document.getElementById('entry-stueckgare-deviation').textContent = '';
+    onActualTimeChange();
+
     populateRatingUI(e);
   } else {
     document.getElementById('entry-id').value = '';
     document.getElementById('entry-date').value = toLocalISO(new Date()).slice(0,10);
-    ['entry-label','entry-mehl','entry-hydration','entry-salz','entry-hefe','entry-gehzeit','entry-bewertung','entry-fazit','entry-flour-id'].forEach(id2 => document.getElementById(id2).value = '');
+    ['entry-mehl','entry-hydration','entry-hefe','entry-gehzeit','entry-bewertung','entry-fazit','entry-flour-id',
+     'entry-vorteig-anteil','entry-vorteig-zeit','entry-vorteig-temp',
+     'entry-actual-start','entry-actual-stueckgare','entry-actual-end'].forEach(id2 => {
+      const el = document.getElementById(id2);
+      if (el) el.value = '';
+    });
+    document.getElementById('entry-salz').value = 3.5;
     document.getElementById('entry-istop').checked = false;
+    document.getElementById('entry-mehl-select').value = '';
+    document.getElementById('modal-vorteig-section').style.display = 'none';
+    document.getElementById('entry-dough-mode').value = 'direkt';
+    document.querySelectorAll('.dough-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'direkt'));
+
+    // Auto-label
+    const num = generateDiaryLabel(null);
+    document.getElementById('entry-label-num').value = num;
+    document.getElementById('entry-label-prefix').textContent = `Diary ${num}`;
+    document.getElementById('entry-label-extra').value = '';
+
+    // Zeitplan reset
+    modalRatingState._planned_start = null;
+    modalRatingState._planned_stueckgare = null;
+    modalRatingState._planned_end = null;
+    ['entry-planned-start-disp','entry-planned-stueckgare-disp','entry-planned-end-disp'].forEach(id2 => {
+      document.getElementById(id2).textContent = '—';
+    });
+    document.getElementById('entry-stueckgare-deviation').textContent = '';
+
     clearRatingUI();
   }
   modal.classList.add('active');
@@ -1433,10 +1930,33 @@ function closeEntryModal() {
 
 async function saveEntry() {
   const id = document.getElementById('entry-id').value;
-  const ratingOverall = modalRatingState._ratingSet ? modalRatingState._ratingValue : null;
+  const ratingOverall = computeOverallScore();
+
+  // Build label
+  const labelNum = document.getElementById('entry-label-num').value;
+  const labelExtra = document.getElementById('entry-label-extra').value.trim();
+  let entry_label;
+  if (labelNum) {
+    entry_label = labelExtra ? `Diary ${labelNum} - ${labelExtra}` : `Diary ${labelNum}`;
+  } else {
+    entry_label = labelExtra || null;
+  }
+
+  // Dough mode & vorteig
+  const doughMode = document.getElementById('entry-dough-mode').value || 'direkt';
+  const vorteig_anteil = doughMode !== 'direkt' ? (parseFloat(document.getElementById('entry-vorteig-anteil').value) || null) : null;
+  const vorteig_zeit = doughMode !== 'direkt' ? (parseFloat(document.getElementById('entry-vorteig-zeit').value) || null) : null;
+  const vorteig_temp = doughMode !== 'direkt' ? (parseFloat(document.getElementById('entry-vorteig-temp').value) || null) : null;
+
+  // Actual times
+  const toISOOrNull = id2 => {
+    const v = document.getElementById(id2)?.value;
+    return v ? new Date(v).toISOString() : null;
+  };
+
   const payload = {
     entry_date: document.getElementById('entry-date').value,
-    entry_label: document.getElementById('entry-label').value || null,
+    entry_label,
     mehl: document.getElementById('entry-mehl').value,
     flour_id: document.getElementById('entry-flour-id').value || null,
     hydration: parseFloat(document.getElementById('entry-hydration').value) || null,
@@ -1449,10 +1969,18 @@ async function saveEntry() {
     rating_overall: ratingOverall,
     kneten_hydration: modalRatingState.kneten_hydration ?? null,
     knead_technique: modalRatingState.knead_technique ?? null,
-    stockgare_ok: modalRatingState.stockgare_ok ?? null,
-    stueckgare_ok: modalRatingState.stueckgare_ok ?? null,
     hydration_gluten: modalRatingState.hydration_gluten ?? null,
-    leoparding_ok: modalRatingState.leoparding_ok ?? null,
+    cat_stockgare: modalRatingState.cat_stockgare ?? null,
+    cat_stueckgare: modalRatingState.cat_stueckgare ?? null,
+    cat_geschmack: modalRatingState.cat_geschmack ?? null,
+    cat_luftigkeit: modalRatingState.cat_luftigkeit ?? null,
+    cat_crunch: modalRatingState.cat_crunch ?? null,
+    cat_leoparding: modalRatingState.cat_leoparding ?? null,
+    dough_mode: doughMode,
+    vorteig_anteil, vorteig_zeit, vorteig_temp,
+    actual_start: toISOOrNull('entry-actual-start'),
+    actual_stueckgare: toISOOrNull('entry-actual-stueckgare'),
+    actual_end: toISOOrNull('entry-actual-end'),
     is_complete: ratingOverall != null,
   };
 
@@ -1676,7 +2204,8 @@ function calculate() {
     }
   }
 
-  lastCalcResult = { hefe: hefeTotalG };
+  const ts = getPlannedTimestamps();
+  lastCalcResult = { hefe: hefeTotalG, ...ts };
   renderResult(result, protocol);
   showCalcDiaryPanel();
 }
@@ -1820,42 +2349,57 @@ function fmtDate(date) {
 function onDtChange() {
   const startVal = document.getElementById('dt-start').value;
   const endVal = document.getElementById('dt-end').value;
-  const stueckH = parseFloat(document.getElementById('dt-stueck').value) || 11;
-
   const summary = document.getElementById('dt-summary');
   const warning = document.getElementById('dt-warning');
   summary.style.display = 'none';
   warning.style.display = 'none';
 
-  if (!startVal || !endVal) return;
+  let stueckH, stockH, totalH;
 
-  const start = new Date(startVal);
-  const end = new Date(endVal);
-  const totalMs = end - start;
-  const totalH = totalMs / 3600000;
-
-  if (totalH <= 0) {
-    warning.textContent = '⚠ Zielzeit muss nach der Startzeit liegen.';
-    warning.style.display = '';
-    return;
+  if (stueckInputMode === 'zeitpunkt') {
+    const stueckAtVal = document.getElementById('dt-stueck-at').value;
+    if (!startVal || !endVal || !stueckAtVal) return;
+    const start = new Date(startVal);
+    const end = new Date(endVal);
+    const stueckAt = new Date(stueckAtVal);
+    stueckH = (end - stueckAt) / 3600000;
+    stockH = (stueckAt - start) / 3600000;
+    totalH = stueckH + stockH;
+    if (stueckH <= 0 || stockH <= 0) {
+      warning.textContent = '⚠ Stückgare-Zeitpunkt muss zwischen Start und Backzeit liegen.';
+      warning.style.display = '';
+      return;
+    }
+  } else {
+    if (!startVal || !endVal) return;
+    const start = new Date(startVal);
+    const end = new Date(endVal);
+    totalH = (end - start) / 3600000;
+    if (totalH <= 0) {
+      warning.textContent = '⚠ Zielzeit muss nach der Startzeit liegen.';
+      warning.style.display = '';
+      return;
+    }
+    stueckH = parseFloat(document.getElementById('dt-stueck').value) || 11;
+    stockH = Math.max(1, totalH - stueckH);
+    stueckH = totalH - stockH;
   }
+
   if (totalH < 8) {
     warning.textContent = '⚠ Weniger als 8h Gesamtzeit – für neapolitanischen Teig sehr kurz.';
     warning.style.display = '';
   }
 
-  const stockH = Math.max(1, totalH - stueckH);
-  const actualStueck = totalH - stockH;
-
   document.getElementById('gesamtzeit').value = Math.round(totalH * 10) / 10;
   document.getElementById('stockzeit').value = Math.round(stockH * 10) / 10;
-  document.getElementById('stueckzeit').value = Math.round(actualStueck * 10) / 10;
+  document.getElementById('stueckzeit').value = Math.round(stueckH * 10) / 10;
 
   document.getElementById('dt-total').textContent = fmtDuration(totalH);
   document.getElementById('dt-stock-disp').textContent = fmtDuration(stockH);
-  document.getElementById('dt-stueck-disp').textContent = fmtDuration(actualStueck);
+  document.getElementById('dt-stueck-disp').textContent = fmtDuration(stueckH);
 
-  const teiglinge = new Date(end.getTime() - actualStueck * 3600000);
+  const end2 = new Date(endVal);
+  const teiglinge = new Date(end2.getTime() - stueckH * 3600000);
   document.getElementById('dt-badge').textContent = 'Teiglinge: ' + fmtDate(teiglinge);
 
   summary.style.display = '';
@@ -1948,18 +2492,29 @@ async function addToDiaryFromCalc() {
   msgEl.textContent = '';
   msgEl.className = 'calc-diary-msg';
 
+  const autoNum = generateDiaryLabel(null);
+  const vorteigEl = id2 => document.getElementById(id2);
   const { error } = await sb.from('diary_entries').insert({
     entry_date: toLocalISO(new Date()).slice(0, 10),
+    entry_label: `Diary ${autoNum}`,
     mehl: flour ? flour.name : '—',
     flour_id: flourId || null,
     hydration,
     hefe: lastCalcResult.hefe != null ? parseFloat(lastCalcResult.hefe.toFixed(2)) : null,
     gehzeit_stunden: gesamtzeit,
-    salz: null, entry_label: null, bewertung: null, fazit: null,
+    salz: 3.5,
+    bewertung: null, fazit: null,
     is_top: false, is_complete: false, rating_overall: null,
-    kneten_hydration: null, knead_technique: null,
-    stockgare_ok: null, stueckgare_ok: null,
-    hydration_gluten: null, leoparding_ok: null,
+    kneten_hydration: null, knead_technique: null, hydration_gluten: null,
+    cat_stockgare: null, cat_stueckgare: null, cat_geschmack: null,
+    cat_luftigkeit: null, cat_crunch: null, cat_leoparding: null,
+    dough_mode: mode,
+    vorteig_anteil: mode !== 'direkt' ? (parseFloat(vorteigEl('vorteig-anteil')?.value) || null) : null,
+    vorteig_zeit: mode !== 'direkt' ? (parseFloat(vorteigEl('vorteig-zeit')?.value) || null) : null,
+    vorteig_temp: mode !== 'direkt' ? (parseFloat(vorteigEl('vorteig-temp')?.value) || null) : null,
+    planned_start: lastCalcResult.planned_start || null,
+    planned_stueckgare: lastCalcResult.planned_stueckgare || null,
+    planned_end: lastCalcResult.planned_end || null,
     user_id: currentUser.id,
   });
 
@@ -1990,82 +2545,39 @@ function getEffectiveRating(e) {
   return null;
 }
 
-function onRatingSliderInput(val) {
-  const v = parseInt(val);
-  modalRatingState._ratingSet = true;
-  modalRatingState._ratingValue = v;
-  document.getElementById('rating-overall-label').textContent = `${v >= 0 ? '+' : ''}${v} — ${RATING_LABELS[String(v)]}`;
-  document.getElementById('rating-reset-btn').style.display = '';
-}
-
-function clearRatingOverall() {
-  document.getElementById('entry-rating-overall').value = 0;
-  document.getElementById('rating-overall-label').textContent = 'Schieber bewegen um zu bewerten';
-  document.getElementById('rating-reset-btn').style.display = 'none';
-  modalRatingState._ratingSet = false;
-  modalRatingState._ratingValue = null;
-}
 
 function clearRatingUI() {
-  clearRatingOverall();
-  ['rcat-kneten','rcat-technique','rcat-stockgare','rcat-stueckgare','rcat-hydration-gluten','rcat-leoparding'].forEach(id => {
-    const g = document.getElementById(id);
-    if (g) g.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
-  });
-  modalRatingState = { _ratingSet: false, _ratingValue: null, kneten_hydration: null, knead_technique: null, stockgare_ok: null, stueckgare_ok: null, hydration_gluten: null, leoparding_ok: null };
+  document.getElementById('rcat-technique').querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  modalRatingState = {
+    kneten_hydration: null, knead_technique: null, hydration_gluten: null,
+    cat_stockgare: null, cat_stueckgare: null, cat_geschmack: null,
+    cat_luftigkeit: null, cat_crunch: null, cat_leoparding: null,
+    _planned_start: null, _planned_stueckgare: null, _planned_end: null,
+  };
+  clearCategorySliders();
 }
 
 function populateRatingUI(e) {
-  if (e.rating_overall != null) {
-    const v = e.rating_overall;
-    document.getElementById('entry-rating-overall').value = v;
-    document.getElementById('rating-overall-label').textContent = `${v >= 0 ? '+' : ''}${v} — ${RATING_LABELS[String(v)]}`;
-    document.getElementById('rating-reset-btn').style.display = '';
-    modalRatingState._ratingSet = true;
-    modalRatingState._ratingValue = v;
-  } else {
-    clearRatingOverall();
-  }
-  const setGroup = (groupId, val) => {
-    const g = document.getElementById(groupId);
-    if (!g) return;
-    g.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
-    if (val == null) return;
-    const btn = g.querySelector(`[data-val="${val}"]`);
+  // Technique buttons
+  const techGroup = document.getElementById('rcat-technique');
+  techGroup.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  if (e.knead_technique) {
+    const btn = techGroup.querySelector(`[data-val="${e.knead_technique}"]`);
     if (btn) btn.classList.add('selected');
-  };
-  setGroup('rcat-kneten', e.kneten_hydration);
-  setGroup('rcat-technique', e.knead_technique);
-  setGroup('rcat-stockgare', e.stockgare_ok);
-  setGroup('rcat-stueckgare', e.stueckgare_ok);
-  setGroup('rcat-hydration-gluten', e.hydration_gluten);
-  setGroup('rcat-leoparding', e.leoparding_ok);
-  modalRatingState = {
-    _ratingSet: e.rating_overall != null,
-    _ratingValue: e.rating_overall ?? null,
-    kneten_hydration: e.kneten_hydration ?? null,
-    knead_technique: e.knead_technique ?? null,
-    stockgare_ok: e.stockgare_ok ?? null,
-    stueckgare_ok: e.stueckgare_ok ?? null,
-    hydration_gluten: e.hydration_gluten ?? null,
-    leoparding_ok: e.leoparding_ok ?? null,
-  };
-}
-
-function setTristate(field, val, btn) {
-  const group = btn.closest('.tristate-group');
-  const wasSelected = btn.classList.contains('selected');
-  group.querySelectorAll('.tristate-btn').forEach(b => b.classList.remove('selected'));
-  if (!wasSelected) { btn.classList.add('selected'); modalRatingState[field] = val; }
-  else { modalRatingState[field] = null; }
-}
-
-function setBipolar(field, val, btn) {
-  const group = btn.closest('.bipolar-group');
-  const wasSelected = btn.classList.contains('selected');
-  group.querySelectorAll('.bipolar-btn').forEach(b => b.classList.remove('selected'));
-  if (!wasSelected) { btn.classList.add('selected'); modalRatingState[field] = val; }
-  else { modalRatingState[field] = null; }
+  }
+  // Sliders
+  const fields = [
+    ['cat_stockgare', e.cat_stockgare], ['cat_stueckgare', e.cat_stueckgare],
+    ['cat_geschmack', e.cat_geschmack], ['cat_luftigkeit', e.cat_luftigkeit],
+    ['cat_crunch', e.cat_crunch], ['cat_leoparding', e.cat_leoparding],
+    ['kneten_hydration', e.kneten_hydration], ['hydration_gluten', e.hydration_gluten],
+  ];
+  fields.forEach(([field, val]) => {
+    // Migrate old -1/0/1 tristate to -2..2 range (just pass through)
+    setCatSlider(field, val != null ? val : null);
+  });
+  modalRatingState.knead_technique = e.knead_technique ?? null;
+  updateComputedScore();
 }
 
 function setTechnique(val, btn) {
