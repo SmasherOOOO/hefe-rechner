@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Pizza Kalkulator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f2;--surface:#fff;--surface2:#fafaf8;--border:#e8e6df;--border2:#d0cdc5;
+  --text:#1a1917;--text2:#6b6860;--text3:#a09e98;
+  --accent:#c8522a;--accent-light:#fdf0eb;--accent-border:#f0c4b0;
+  --green:#1a6e42;--green-light:#edf7f1;--blue:#1a4f8a;--blue-light:#edf3fc;
+  --purple:#6d28d9;--purple-light:#f5f3ff;
+  --radius:10px;--rsm:6px;--shadow:0 1px 3px rgba(0,0,0,.07);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding:2rem 2.5rem;min-width:1100px;line-height:1.5}
+h1{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:.2rem}
+.subtitle{font-size:14px;color:var(--text2);margin-bottom:2rem}
+
+/* sections */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1.25rem;box-shadow:var(--shadow);overflow:hidden}
+.sec-header{display:flex;align-items:center;gap:10px;padding:1.25rem 1.75rem;cursor:pointer;user-select:none;border-bottom:1px solid transparent;transition:background .15s}
+.sec-header:hover{background:var(--surface2)}
+.sec-header.open{border-bottom-color:var(--border)}
+.sec-caret{font-size:12px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.sec-caret.open{transform:rotate(90deg)}
+.sec-title-wrap{flex:1}
+.st{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.ss{font-size:12px;color:var(--text3);margin-top:1px}
+.sec-body{padding:0 1.75rem 1.5rem;display:none}
+.sec-body.open{display:block}
+.sec-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+
+/* buttons */
+.btn{border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);cursor:pointer;font-size:13px;padding:6px 14px;color:var(--text);font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--bg);border-color:#888}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-accent:hover{background:#b04820}
+.btn-sm{padding:5px 12px;font-size:12px}.btn-xs{padding:3px 9px;font-size:11px}
+.btn-danger{color:#a02020;border-color:#f0c0c0;background:#fff}.btn-danger:hover{background:#fff5f5}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--text3);font-size:12px;padding:3px 8px}
+.btn-ghost:hover{background:var(--bg);color:var(--text2);border-color:var(--border)}
+.adj-btn{width:26px;height:26px;border:1px solid var(--border2);border-radius:var(--rsm);background:var(--surface);cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+.adj-btn:hover{background:var(--bg)}
+
+/* inputs */
+input[type=text],input[type=number],select{border:1px solid var(--border2);border-radius:var(--rsm);padding:6px 10px;font-size:13px;background:var(--surface2);width:100%;font-family:inherit;color:var(--text);transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff}
+input[type=number]{text-align:right}
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--accent)}
+select{cursor:pointer}
+
+/* ingr grid */
+.igh{font-size:11px;font-weight:500;color:var(--text3);padding:8px 0 7px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:260px 80px 58px 100px 65px 80px 28px;gap:8px;margin-top:1rem}
+.igh>div:not(:first-child){text-align:right}
+.ig{display:grid;grid-template-columns:260px 80px 58px 100px 65px 80px 28px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bg)}
+.ig:last-child{border-bottom:none}
+
+/* cards */
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem}
+.card-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.card-value{font-size:21px;font-weight:700;letter-spacing:-.5px}
+.card-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* pizza cards */
+.pizza-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;background:var(--surface2);overflow:hidden}
+.pizza-card-header{display:flex;align-items:center;gap:8px;padding:1rem 1.25rem;cursor:pointer;user-select:none}
+.pizza-card-header:hover{background:#f3f2ee}
+.pizza-card-body{padding:0 1.25rem 1.25rem;display:none}
+.pizza-card-body.open{display:block}
+.pname{font-size:15px;font-weight:600;border:none;background:transparent;padding:0;width:200px;color:var(--text)}
+.pname:focus{outline:none;border-bottom:1px solid var(--accent)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.bg-green{background:var(--green-light);color:var(--green)}
+.bg-blue{background:var(--blue-light);color:var(--blue)}
+.bg-gray{background:#f0efe8;color:#555}
+
+/* chips */
+.chip{padding:4px 10px;border-radius:20px;font-size:12px;border:1px solid var(--border2);cursor:pointer;background:#fff;color:var(--text2);transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.chip:hover{border-color:#888}
+.chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.tsel{background:var(--purple);color:#fff;border-color:var(--purple)}
+.cg{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+
+/* toggle */
+.toggle{position:relative;display:inline-block;width:38px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.ttrack{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.25s}
+.ttrack:before{content:"";position:absolute;width:14px;height:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+input:checked+.ttrack{background:var(--accent)}
+input:checked+.ttrack:before{transform:translateX(18px)}
+
+/* mode tabs */
+.mtabs{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:3px}
+.mtab{padding:5px 14px;border-radius:4px;font-size:12px;border:none;background:transparent;cursor:pointer;color:var(--text2);font-family:inherit}
+.mtab.act{background:#fff;color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* range */
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+
+/* profit table */
+.prow{display:grid;grid-template-columns:180px 90px 130px 130px 110px 110px 120px 80px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bg)}
+.prow.ph{font-size:11px;font-weight:500;color:var(--text3);padding-bottom:7px;border-bottom:1px solid var(--border)}
+.prow>div:not(:first-child){text-align:right}
+
+/* ek table */
+.ekt{width:100%;border-collapse:collapse;font-size:13px}
+.ekt th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:var(--text3);border-bottom:1px solid var(--border);background:var(--surface2);text-transform:uppercase;letter-spacing:.4px}
+.ekt td{padding:8px 12px;border-bottom:1px solid var(--bg)}
+.ekt tr:hover td{background:var(--surface2)}
+
+/* misc */
+.minfo{background:var(--accent-light);border:1px solid var(--accent-border);border-radius:var(--rsm);padding:10px 14px;font-size:12px;color:var(--accent);margin-bottom:1rem}
+.lbl{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.sub-section{background:var(--bg);border-radius:var(--rsm);margin-bottom:10px;overflow:hidden}
+.sub-sec-hdr{display:flex;align-items:center;gap:8px;padding:.75rem 1rem;cursor:pointer;user-select:none}
+.sub-sec-hdr:hover{background:#eeecea}
+.sub-sec-body{padding:0 1rem 1rem;display:none}
+.sub-sec-body.open{display:block}
+.empty{text-align:center;padding:2rem;color:var(--text3);font-size:13px}
+.green{color:var(--green)}.blue{color:var(--blue)}.red{color:#a02020}
+.control-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 16px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:1.25rem}
+.marge-bar{display:flex;gap:12px;align-items:center;padding:12px 16px;background:#fdf8f5;border-radius:var(--radius);border:1px solid var(--accent-border);margin-bottom:1.25rem;flex-wrap:wrap}
+.cat-header{display:flex;align-items:center;gap:6px;cursor:pointer;padding:3px 0;user-select:none;margin-top:6px}
+.cat-caret{font-size:11px;transition:transform .2s;display:inline-block}
+.cat-caret.open{transform:rotate(90deg)}
+.cat-chips{margin-bottom:4px}
+
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);padding:1.5rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:.5rem}
+.modal p{font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* tabs */
+.tab-nav{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.75rem;position:sticky;top:0;background:var(--bg);z-index:100;padding-top:.5rem}
+.tab-btn{padding:.6rem 1.5rem;font-size:14px;font-weight:500;border:none;background:none;cursor:pointer;color:var(--text2);font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.act{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-num{font-size:11px;background:var(--border);color:var(--text3);border-radius:20px;padding:1px 7px;font-weight:600}
+.tab-btn.act .tab-num{background:var(--accent-light);color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.act{display:block}
+</style>
+</head>
+<body>
+<h1>🍕 Pizza Kalkulator</h1>
+<p class="subtitle">Zutaten · Basis-Pizzen · Finale Pizzen · Gewinnprognose · Einkaufsliste</p>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Bestätigung</h3>
+    <p id="modal-msg">Sind Sie sicher?</p>
+    <div class="modal-btns">
+      <button class="btn btn-sm" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-sm btn-danger" id="modal-ok" onclick="confirmModal()">Zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<nav class="tab-nav">
+  <button class="tab-btn act" id="tabn-1" onclick="showTab(1)">
+    <span>🧂 Zutaten</span><span class="tab-num">1</span>
+  </button>
+  <button class="tab-btn" id="tabn-2" onclick="showTab(2)">
+    <span>🍕 Pizzen</span><span class="tab-num">2</span>
+  </button>
+  <button class="tab-btn" id="tabn-3" onclick="showTab(3)">
+    <span>📊 Prognose & Einkauf</span><span class="tab-num">3</span>
+  </button>
+</nav>
+
+<!-- TAB 1: ZUTATEN -->
+<div class="tab-panel act" id="tab-1">
+
+  <!-- TEIG -->
+  <div class="section">
+    <div class="sec-header open" id="sh-teig" onclick="toggleSection('teig')">
+      <span class="sec-caret open" id="sc-teig">▶</span>
+      <div class="sec-title-wrap"><div class="st">Teig-Zutaten</div><div class="ss">Mengen pro 6 Teigballen</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost" onclick="askReset('teig')">↺ Standard</button>
+        <button class="btn btn-sm" onclick="addIngr('teig')">+ Zutat</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-teig">
+      <div class="igh"><div>Zutat</div><div>Menge / 6</div><div>Einh.</div><div>Preis / kg</div><div>Pkg.</div><div>€ / 6</div><div></div></div>
+      <div id="teig-rows"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px;gap:8px;align-items:center;font-size:13px">
+        <span style="color:var(--text2)">Teig / Pizza:</span>
+        <span id="teig-cpp" style="font-size:15px;font-weight:700;color:var(--green)">–</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BASIS-ZUTATEN -->
+  <div class="section">
+    <div class="sec-header open" id="sh-basis" onclick="toggleSection('basis')">
+      <span class="sec-caret open" id="sc-basis">▶</span>
+      <div class="sec-title-wrap"><div class="st">Basis-Zutaten</div><div class="ss">Mengen pro 6 Pizzen — für Basis-Pizzen</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost" onclick="askReset('basis')">↺ Standard</button>
+        <button class="btn btn-sm" onclick="addIngr('basis')">+ Zutat</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-basis">
+      <div class="igh"><div>Zutat</div><div>Menge / 6</div><div>Einh.</div><div>Preis / kg</div><div>Pkg.</div><div>€ / 6</div><div></div></div>
+      <div id="basis-rows"></div>
+    </div>
+  </div>
+
+  <!-- SPEZIAL-ZUTATEN -->
+  <div class="section">
+    <div class="sec-header open" id="sh-spezial" onclick="toggleSection('spezial')">
+      <span class="sec-caret open" id="sc-spezial">▶</span>
+      <div class="sec-title-wrap"><div class="st">Spezial-Zutaten</div><div class="ss">Belag — Mengen pro 6 Pizzen</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost" onclick="askReset('spezial')">↺ Standard</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-spezial">
+      <div id="spezial-cats"></div>
+    </div>
+  </div>
+
+  <!-- TOPPINGS -->
+  <div class="section">
+    <div class="sec-header open" id="sh-toppings" onclick="toggleSection('toppings')">
+      <span class="sec-caret open" id="sc-toppings">▶</span>
+      <div class="sec-title-wrap"><div class="st">Toppings</div><div class="ss">Finish-Zutaten nach dem Backen</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost" onclick="askReset('toppings')">↺ Standard</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-toppings">
+      <div id="topping-cats"></div>
+    </div>
+  </div>
+
+</div><!-- /tab-1 -->
+
+<!-- TAB 2: PIZZEN -->
+<div class="tab-panel" id="tab-2">
+
+  <!-- BASIS-PIZZEN -->
+  <div class="section">
+    <div class="sec-header open" id="sh-basispizzen" onclick="toggleSection('basispizzen')">
+      <span class="sec-caret open" id="sc-basispizzen">▶</span>
+      <div class="sec-title-wrap"><div class="st">Basis-Pizzen</div><div class="ss">Zutaten wählen → EK automatisch berechnet</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-sm" onclick="addBasisPizza()">+ Basis-Pizza</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-basispizzen">
+      <div id="bp-list"></div>
+    </div>
+  </div>
+
+  <!-- FINALE PIZZEN -->
+  <div class="section">
+    <div class="sec-header open" id="sh-finalpizzen" onclick="toggleSection('finalpizzen')">
+      <span class="sec-caret open" id="sc-finalpizzen">▶</span>
+      <div class="sec-title-wrap"><div class="st">Finale Pizzen</div><div class="ss">Basis + Spezial + Toppings → EK pro Pizza</div></div>
+      <div class="sec-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-accent" onclick="addFP()">+ Pizza</button>
+      </div>
+    </div>
+    <div class="sec-body open" id="sb-finalpizzen">
+      <div id="fp-list"></div>
+      <div class="empty" id="fp-empty" style="display:none">Noch keine Pizzen. Mit + hinzufügen.</div>
+    </div>
+  </div>
+
+</div><!-- /tab-2 -->
+
+<!-- TAB 3: PROGNOSE & EINKAUF -->
+<div class="tab-panel" id="tab-3">
+
+  <!-- GEWINNPROGNOSE -->
+  <div class="section">
+    <div class="sec-header open" id="sh-gewinn" onclick="toggleSection('gewinn')">
+      <span class="sec-caret open" id="sc-gewinn">▶</span>
+      <div class="sec-title-wrap"><div class="st">Gewinnprognose</div></div>
+    </div>
+    <div class="sec-body open" id="sb-gewinn">
+      <div id="mwst-info" class="minfo" style="display:none"></div>
+      <div class="control-bar">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label class="toggle"><input type="checkbox" id="tog-mwst" onchange="updateMwstInfo();calcAll()"><span class="ttrack"></span></label>
+          <span style="font-size:13px;color:var(--text2)">MwSt. (7% EK + VK)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--text2)">Modus:</span>
+          <div class="mtabs">
+            <button class="mtab act" id="tab-manual" onclick="setMode('manual')">Manuell</button>
+            <button class="mtab" id="tab-marge" onclick="setMode('marge')">Marge</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:var(--text2)">Stücke / Pizza:</span>
+          <button class="adj-btn" onclick="adjStuecke(-1)">−</button>
+          <span id="out-stuecke" style="font-size:14px;font-weight:700;min-width:22px;text-align:center">4</span>
+          <button class="adj-btn" onclick="adjStuecke(1)">+</button>
+          <span id="stueck-frac" style="font-size:12px;color:var(--text3)">= ¼ Pizza</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:200px">
+          <span style="font-size:13px;color:var(--text2);white-space:nowrap">Stücke verkauft:</span>
+          <input type="range" min="0" max="100" step="5" value="60" id="sl-stueck" oninput="calcAll()">
+          <span id="out-stueckpct" style="font-size:13px;font-weight:700;min-width:44px">60 %</span>
+        </div>
+      </div>
+      <div class="marge-bar" id="marge-defaults-bar" style="display:none">
+        <span style="font-size:13px;font-weight:500;color:var(--accent);white-space:nowrap">Standard-Marge:</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:var(--text2);white-space:nowrap">Stück:</span>
+          <input type="number" id="def-marge-stueck" value="2.5" min="1" step="0.1" style="width:70px" onchange="applyDefaultMarges()">
+          <span style="font-size:11px;color:var(--text3)">×</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:var(--text2);white-space:nowrap">Ganz:</span>
+          <input type="number" id="def-marge-ganz" value="3.0" min="1" step="0.1" style="width:70px" onchange="applyDefaultMarges()">
+          <span style="font-size:11px;color:var(--text3)">×</span>
+        </div>
+        <span style="font-size:12px;color:var(--text3)">→ Überschreibt alle Pizzen. Danach individuelle Änderungen möglich.</span>
+      </div>
+      <div class="marge-bar" id="manual-defaults-bar">
+        <span style="font-size:13px;font-weight:500;color:var(--accent);white-space:nowrap">Standard-Preise:</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:var(--text2);white-space:nowrap">Stückpreis:</span>
+          <input type="number" id="def-price-stueck" value="4" min="0" step="0.5" style="width:70px" onchange="applyDefaultPrices()">
+          <span style="font-size:11px;color:var(--text3)">€</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:var(--text2);white-space:nowrap">Ganzpreis:</span>
+          <input type="number" id="def-price-ganz" value="12" min="0" step="0.5" style="width:70px" onchange="applyDefaultPrices()">
+          <span style="font-size:11px;color:var(--text3)">€</span>
+        </div>
+        <span style="font-size:12px;color:var(--text3)">→ Überschreibt alle Pizzen. Danach individuelle Änderungen möglich.</span>
+      </div>
+      <div class="prow ph">
+        <div>Pizza</div><div>Anzahl</div>
+        <div id="hdr-stueck">Stückpreis</div><div id="hdr-ganz">Ganzpreis</div>
+        <div>Einnahmen</div><div>EK-Kosten</div><div>Gewinn</div><div>Marge</div>
+      </div>
+      <div id="profit-rows"></div>
+      <div class="cards4" style="margin-top:1.25rem" id="profit-summary"></div>
+    </div>
+  </div>
+
+  <!-- EINKAUFSLISTE -->
+  <div class="section">
+    <div class="sec-header open" id="sh-einkauf" onclick="toggleSection('einkauf')">
+      <span class="sec-caret open" id="sc-einkauf">▶</span>
+      <div class="sec-title-wrap"><div class="st">Einkaufsliste</div><div class="ss">Aggregierte Mengen basierend auf den Pizzen in der Gewinnprognose</div></div>
+    </div>
+    <div class="sec-body open" id="sb-einkauf">
+      <table class="ekt"><thead><tr><th>Zutat</th><th>Benötigt</th><th>Pkg.-Größe</th><th>Packungen</th><th>EK-Kosten</th></tr></thead>
+      <tbody id="ek-body"></tbody></table>
+      <div class="empty" id="ek-empty">Keine Pizzen mit Mengen definiert.</div>
+    </div>
+  </div>
+
+</div><!-- /tab-3 -->
+
+<script>
+// ═══ GLOBALS ═══
+let mode='manual', stueckeProPizza=4;
+let modalCallback=null;
+function uid(){return '_'+Math.random().toString(36).slice(2,9)}
+function fmt(n){return isNaN(n)?'–':n.toFixed(2).replace('.',',')+' €'}
+function fmtRound1(n){return isNaN(n)?'–':(Math.ceil(n*10)/10).toFixed(1).replace('.',',')+' €'}
+
+// ═══ TAB SWITCHING ═══
+function showTab(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('tab-'+i).classList.toggle('act',i===n);
+    document.getElementById('tabn-'+i).classList.toggle('act',i===n);
+  });
+}
+
+// ═══ SECTION COLLAPSE ═══
+function toggleSection(id){
+  const hdr=document.getElementById('sh-'+id);
+  const body=document.getElementById('sb-'+id);
+  const caret=document.getElementById('sc-'+id);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  hdr.classList.toggle('open',!isOpen);
+  caret.classList.toggle('open',!isOpen);
+}
+
+// ═══ MODAL ═══
+function askReset(section){
+  const labels={teig:'Teig-Zutaten',basis:'Basis-Zutaten',spezial:'Spezial-Zutaten',toppings:'Toppings'};
+  document.getElementById('modal-title').textContent='Standard wiederherstellen';
+  document.getElementById('modal-msg').textContent=`Alle Änderungen in "${labels[section]||section}" werden zurückgesetzt. Fortfahren?`;
+  modalCallback=()=>resetSection(section);
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function confirmModal(){document.getElementById('confirm-modal').classList.remove('show');if(modalCallback)modalCallback();modalCallback=null;}
+function closeModal(){document.getElementById('confirm-modal').classList.remove('show');modalCallback=null;}
+
+// ═══ DEFAULT DATA ═══
+const DEFAULTS={
+  teig:[
+    {name:'Caputo Mehl',qty:1000,unit:'g',pkg:1000,price:2.80},
+    {name:'Salz',qty:30,unit:'g',pkg:1000,price:0.80},
+    {name:'Hefe (frisch)',qty:3,unit:'g',pkg:42,price:12.00},
+    {name:'Wasser',qty:630,unit:'ml',pkg:1000,price:0.00,skipEK:true},
+  ],
+  basis:[
+    {name:'Fior di Latte',qty:625,unit:'g',pkg:125,price:13.00},
+    {name:'San Marzano Tomaten',qty:400,unit:'g',pkg:400,price:8.30},
+    {name:'Tomatenmark',qty:35,unit:'g',pkg:100,price:20.00},
+    {name:'Parmesan (gerieben)',qty:50,unit:'g',pkg:150,price:26.67},
+    {name:'Olivenöl extra vergine',qty:30,unit:'ml',pkg:750,price:12.00},
+    {name:'Basilikum (frisch)',qty:5,unit:'g',pkg:30,price:40.00},
+    {name:'Oregano (getrocknet)',qty:2,unit:'g',pkg:25,price:22.00},
+    {name:'Knoblauch',qty:10,unit:'g',pkg:200,price:8.00},
+  ],
+};
+
+function resetSection(sec){
+  if(sec==='teig'){S.teig=DEFAULTS.teig.map(d=>({...d,id:uid()}));renderIngr('teig');}
+  else if(sec==='basis'){S.basis=DEFAULTS.basis.map(d=>({...d,id:uid()}));renderIngr('basis');}
+  else if(sec==='spezial'){
+    S.spezialCats=buildDefaultSpezial();
+    renderSpezialCats();renderBP();renderFP();calcAll();
+  }
+  else if(sec==='toppings'){
+    S.toppingCats=buildDefaultToppings();
+    renderToppingCats();renderFP();calcAll();
+  }
+}
+
+function buildDefaultSpezial(){
+  return [
+    {id:'sc1',name:'Gemüse',color:'#166534',bg:'#dcfce7',items:[
+      {id:uid(),name:'Aubergine',qty:150,unit:'g',pkg:500,price:4.00},
+      {id:uid(),name:'Zucchini',qty:120,unit:'g',pkg:500,price:3.50},
+      {id:uid(),name:'Cherry Tomaten',qty:80,unit:'g',pkg:250,price:6.00},
+      {id:uid(),name:'Rucola',qty:20,unit:'g',pkg:100,price:15.00},
+      {id:uid(),name:'Champignons',qty:100,unit:'g',pkg:400,price:8.00},
+      {id:uid(),name:'Austernpilze',qty:80,unit:'g',pkg:200,price:18.00},
+      {id:uid(),name:'Rote Zwiebel',qty:60,unit:'g',pkg:500,price:3.00},
+      {id:uid(),name:'Jalapeños',qty:30,unit:'g',pkg:200,price:12.00},
+      {id:uid(),name:'Peperoni',qty:40,unit:'g',pkg:200,price:10.00},
+      {id:uid(),name:'Spinat (frisch)',qty:60,unit:'g',pkg:200,price:8.00},
+      {id:uid(),name:'Artischockenherzen',qty:80,unit:'g',pkg:280,price:14.00},
+      {id:uid(),name:'Oliven (schwarz)',qty:40,unit:'g',pkg:200,price:10.00},
+      {id:uid(),name:'Kapern',qty:20,unit:'g',pkg:100,price:18.00},
+    ]},
+    {id:'sc2',name:'Fleisch',color:'#7c2d12',bg:'#ffedd5',items:[
+      {id:uid(),name:'Salami piccante',qty:400,unit:'g',pkg:300,price:22.00},
+      {id:uid(),name:'Salami Milano',qty:400,unit:'g',pkg:300,price:18.00},
+      {id:uid(),name:'Nduja',qty:60,unit:'g',pkg:200,price:35.00},
+      {id:uid(),name:'Prosciutto cotto',qty:120,unit:'g',pkg:200,price:28.00},
+      {id:uid(),name:'Prosciutto di Parma',qty:80,unit:'g',pkg:100,price:55.00},
+      {id:uid(),name:'Salsiccia',qty:150,unit:'g',pkg:300,price:20.00},
+      {id:uid(),name:'Pancetta',qty:80,unit:'g',pkg:150,price:30.00},
+      {id:uid(),name:'Guanciale',qty:60,unit:'g',pkg:200,price:38.00},
+    ]},
+    {id:'sc3',name:'Käse',color:'#92400e',bg:'#fef3c7',items:[
+      {id:uid(),name:'Gorgonzola',qty:80,unit:'g',pkg:200,price:22.00},
+      {id:uid(),name:'Burrata',qty:125,unit:'g',pkg:125,price:18.00},
+      {id:uid(),name:'Ricotta',qty:100,unit:'g',pkg:250,price:10.00},
+      {id:uid(),name:'Pecorino Romano',qty:40,unit:'g',pkg:200,price:28.00},
+      {id:uid(),name:'Taleggio',qty:80,unit:'g',pkg:200,price:24.00},
+      {id:uid(),name:'Scamorza affumicata',qty:100,unit:'g',pkg:200,price:16.00},
+      {id:uid(),name:'Provolone',qty:80,unit:'g',pkg:200,price:20.00},
+    ]},
+    {id:'sc4',name:'Fisch',color:'#075985',bg:'#e0f2fe',items:[
+      {id:uid(),name:'Sardellen (Anchovis)',qty:30,unit:'g',pkg:100,price:40.00},
+      {id:uid(),name:'Thunfisch (in Öl)',qty:80,unit:'g',pkg:160,price:22.00},
+      {id:uid(),name:'Lachs (geräuchert)',qty:60,unit:'g',pkg:100,price:65.00},
+      {id:uid(),name:'Baccalà (Stockfisch)',qty:80,unit:'g',pkg:300,price:35.00},
+    ]},
+    {id:'sc5',name:'Meeresfrüchte',color:'#1e3a5f',bg:'#dbeafe',items:[
+      {id:uid(),name:'Garnelen',qty:100,unit:'g',pkg:300,price:28.00},
+      {id:uid(),name:'Tintenfisch (Calamari)',qty:80,unit:'g',pkg:300,price:22.00},
+      {id:uid(),name:'Venusmuscheln',qty:100,unit:'g',pkg:500,price:18.00},
+      {id:uid(),name:'Miesmuscheln',qty:100,unit:'g',pkg:500,price:12.00},
+      {id:uid(),name:'Jakobsmuscheln',qty:60,unit:'g',pkg:200,price:45.00},
+    ]},
+  ];
+}
+
+function buildDefaultToppings(){
+  return [
+    {id:'tc1',name:'Öle & Saucen',color:'#78350f',bg:'#fef3c7',items:[
+      {id:uid(),name:'Chilli-Öl',qty:10,unit:'ml',pkg:200,price:20.00},
+      {id:uid(),name:'Knoblauch-Öl',qty:10,unit:'ml',pkg:200,price:18.00},
+      {id:uid(),name:'Scharfes Honig-Öl',qty:8,unit:'ml',pkg:150,price:28.00},
+      {id:uid(),name:'Trüffelöl',qty:5,unit:'ml',pkg:100,price:80.00},
+      {id:uid(),name:'Pesto Genovese',qty:15,unit:'g',pkg:190,price:22.00},
+      {id:uid(),name:'Nduja-Creme',qty:15,unit:'g',pkg:200,price:30.00},
+    ]},
+    {id:'tc2',name:'Käse & Würze',color:'#92400e',bg:'#fef3c7',items:[
+      {id:uid(),name:'Flaky Parmesan',qty:15,unit:'g',pkg:100,price:40.00},
+      {id:uid(),name:'Pecorino (gerieben)',qty:10,unit:'g',pkg:100,price:30.00},
+      {id:uid(),name:'Fleur de Sel',qty:2,unit:'g',pkg:125,price:48.00},
+      {id:uid(),name:'Schwarzer Pfeffer (grob)',qty:1,unit:'g',pkg:50,price:40.00},
+      {id:uid(),name:'Peperoncino Flocken',qty:2,unit:'g',pkg:30,price:25.00},
+    ]},
+    {id:'tc3',name:'Kräuter & Frisches',color:'#14532d',bg:'#dcfce7',items:[
+      {id:uid(),name:'Basilikum (finish)',qty:3,unit:'g',pkg:30,price:40.00},
+      {id:uid(),name:'Rucola (finish)',qty:15,unit:'g',pkg:100,price:15.00},
+      {id:uid(),name:'Rote Zwiebeln (roh)',qty:20,unit:'g',pkg:500,price:3.00},
+      {id:uid(),name:'Kapern (finish)',qty:10,unit:'g',pkg:100,price:18.00},
+      {id:uid(),name:'Zitronenzeste',qty:3,unit:'g',pkg:100,price:8.00},
+      {id:uid(),name:'Micro Greens',qty:5,unit:'g',pkg:50,price:80.00},
+    ]},
+  ];
+}
+
+// ═══ STATE ═══
+const S={
+  teig: DEFAULTS.teig.map(d=>({...d,id:uid()})),
+  basis: DEFAULTS.basis.map(d=>({...d,id:uid()})),
+  spezialCats: buildDefaultSpezial(),
+  toppingCats: buildDefaultToppings(),
+  basispizzen:[
+    {id:'bp1',name:'Marinara',custom:false,selectedBasis:[],selectedSpezial:[],presetKeys:['tomaten','tomatenmark','olivenoel','oregano','knoblauch']},
+    {id:'bp2',name:'Pizza Rosso',custom:false,selectedBasis:[],selectedSpezial:[],presetKeys:['tomaten','tomatenmark','mozzarella','olivenoel','basilikum']},
+    {id:'bp3',name:'Pizza Bianco',custom:false,selectedBasis:[],selectedSpezial:[],presetKeys:['mozzarella','olivenoel']},
+  ],
+  finalpizzen:[
+    {id:uid(),name:'Margherita',basisId:'bp2',spezialIds:[],toppingIds:[],_open:false,
+     _spNames:[],_tpNames:['Basilikum (finish)','Fleur de Sel'],
+     menge:0,preisStueck:3,preisGanz:9,margeStueck:2.5,margeGanz:3},
+    {id:uid(),name:'Marinara',basisId:'bp1',spezialIds:[],toppingIds:[],_open:false,
+     _spNames:[],_tpNames:['Chilli-Öl','Fleur de Sel'],
+     menge:0,preisStueck:2.5,preisGanz:8,margeStueck:2.5,margeGanz:3},
+    {id:uid(),name:'Diavola',basisId:'bp2',spezialIds:[],toppingIds:[],_open:false,
+     _spNames:['Salami piccante','Nduja'],_tpNames:['Chilli-Öl','Peperoncino Flocken'],
+     menge:0,preisStueck:4,preisGanz:12,margeStueck:2.5,margeGanz:3},
+    {id:uid(),name:'Funghi',basisId:'bp2',spezialIds:[],toppingIds:[],_open:false,
+     _spNames:['Champignons','Austernpilze'],_tpNames:['Knoblauch-Öl','Flaky Parmesan'],
+     menge:0,preisStueck:4,preisGanz:12,margeStueck:2.5,margeGanz:3},
+    {id:uid(),name:'Nduja Bianco',basisId:'bp3',spezialIds:[],toppingIds:[],_open:false,
+     _spNames:['Nduja'],_tpNames:['Chilli-Öl','Flaky Parmesan'],
+     menge:0,preisStueck:5,preisGanz:15,margeStueck:2.5,margeGanz:3},
+  ]
+};
+
+const PRESET={
+  tomaten:['san marzano','tomaten'],tomatenmark:['tomatenmark'],
+  olivenoel:['olivenöl'],oregano:['oregano'],basilikum:['basilikum'],
+  mozzarella:['fior di latte','mozzarella'],knoblauch:['knoblauch'],parmesan:['parmesan']
+};
+
+// ═══ EK ═══
+function cpp(ingr,qty){return(ingr.price*(qty!==undefined?qty:ingr.qty)/1000)/6}
+function teigCPP(){return S.teig.reduce((s,i)=>s+cpp(i),0)}
+function allSpezial(){return S.spezialCats.flatMap(c=>c.items)}
+function allToppings(){return S.toppingCats.flatMap(c=>c.items)}
+
+function resolvePresets(){
+  S.basispizzen.forEach(bp=>{
+    if(!bp.custom&&bp.presetKeys&&bp.selectedBasis.length===0){
+      bp.selectedBasis=[];
+      bp.presetKeys.forEach(k=>{
+        const frags=PRESET[k]||[];
+        S.basis.forEach(i=>{if(frags.some(f=>i.name.toLowerCase().includes(f))&&!bp.selectedBasis.includes(i.id))bp.selectedBasis.push(i.id);});
+      });
+    }
+  });
+}
+function resolvePresetNames(){
+  S.finalpizzen.forEach(fp=>{
+    if(fp._spNames&&fp.spezialIds.length===0){
+      fp._spNames.forEach(name=>{const i=allSpezial().find(x=>x.name===name);if(i&&!fp.spezialIds.includes(i.id))fp.spezialIds.push(i.id);});
+    }
+    if(fp._tpNames&&fp.toppingIds.length===0){
+      fp._tpNames.forEach(name=>{const i=allToppings().find(x=>x.name===name);if(i&&!fp.toppingIds.includes(i.id))fp.toppingIds.push(i.id);});
+    }
+  });
+}
+
+function bpCPP(bp){
+  const b=S.basis.filter(i=>(bp.selectedBasis||[]).includes(i.id)).reduce((s,i)=>s+cpp(i),0);
+  const sp=(bp.selectedSpezial||[]).reduce((s,e)=>{const i=allSpezial().find(x=>x.id===e.id);return i?s+cpp(i,e.qty):s},0);
+  return b+sp;
+}
+function fpEK(fp){
+  let b=0;if(fp.basisId){const bp=S.basispizzen.find(x=>x.id===fp.basisId);if(bp)b=bpCPP(bp);}
+  const sp=(fp.spezialIds||[]).reduce((s,id)=>{const i=allSpezial().find(x=>x.id===id);return i?s+cpp(i):s},0);
+  const tp=(fp.toppingIds||[]).reduce((s,id)=>{const i=allToppings().find(x=>x.id===id);return i?s+cpp(i):s},0);
+  return teigCPP()+b+sp+tp;
+}
+
+// ═══ RENDER INGR (teig / basis) ═══
+function renderIngr(sec){
+  const el=document.getElementById(sec+'-rows');if(!el)return;
+  el.innerHTML='';
+  S[sec].forEach(ingr=>{
+    const c6=(ingr.price*ingr.qty/1000);
+    const d=document.createElement('div');d.className='ig';
+    d.innerHTML=`
+      <input type="text" value="${ingr.name}" placeholder="Zutat…" onchange="upIngr('${sec}','${ingr.id}','name',this.value)">
+      <input type="number" value="${ingr.qty}" min="0" step="1" onchange="upIngr('${sec}','${ingr.id}','qty',+this.value)">
+      <select onchange="upIngr('${sec}','${ingr.id}','unit',this.value)">
+        <option ${ingr.unit==='g'?'selected':''}>g</option>
+        <option ${ingr.unit==='ml'?'selected':''}>ml</option>
+        <option ${ingr.unit==='Stk.'?'selected':''}>Stk.</option>
+      </select>
+      <input type="number" value="${ingr.price}" min="0" step="0.01" onchange="upIngr('${sec}','${ingr.id}','price',+this.value)">
+      <input type="number" value="${ingr.pkg}" min="1" step="1" onchange="upIngr('${sec}','${ingr.id}','pkg',+this.value)">
+      <div style="text-align:right;font-size:13px;font-weight:600">${c6.toFixed(2).replace('.',',')} €</div>
+      <button style="width:28px;height:28px;border:1px solid #f0c0c0;border-radius:var(--rsm);background:#fff;cursor:pointer;color:#a02020;font-size:18px;display:flex;align-items:center;justify-content:center" onclick="rmIngr('${sec}','${ingr.id}')">×</button>
+    `;
+    el.appendChild(d);
+  });
+  if(sec==='teig')document.getElementById('teig-cpp').textContent=fmt(teigCPP());
+  renderBP();renderFP();calcAll();
+}
+function upIngr(sec,id,f,v){const i=S[sec].find(x=>x.id===id);if(i){i[f]=v;renderIngr(sec);}}
+function rmIngr(sec,id){S[sec]=S[sec].filter(x=>x.id!==id);renderIngr(sec);}
+function addIngr(sec){S[sec].push({id:uid(),name:'',qty:100,unit:'g',pkg:1000,price:0});renderIngr(sec);}
+
+// ═══ SPEZIAL CATS ═══
+// sub-section collapse state: catId -> bool open
+const subOpen={};
+function isSubOpen(catId,def){return catId in subOpen?subOpen[catId]:def;}
+function toggleSub(catId,def){subOpen[catId]=!isSubOpen(catId,def);renderSpezialCats();}
+function toggleTopSub(catId,def){subOpen['t_'+catId]=!isSubOpen('t_'+catId,def);renderToppingCats();}
+
+function renderSpezialCats(){
+  const el=document.getElementById('spezial-cats');el.innerHTML='';
+  S.spezialCats.forEach(cat=>{
+    const open=isSubOpen(cat.id,false);
+    const div=document.createElement('div');div.className='sub-section';
+    div.style.borderLeft=`3px solid ${cat.color}`;
+    div.innerHTML=`
+      <div class="sub-sec-hdr" onclick="toggleSub('${cat.id}',false)">
+        <span class="cat-caret${open?' open':''}" style="color:${cat.color}">▶</span>
+        <span style="font-size:13px;font-weight:600;color:${cat.color};flex:1">${cat.name}</span>
+        <span style="font-size:11px;color:var(--text3);margin-right:6px">${cat.items.length} Zutaten</span>
+        <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();askReset('_spcat_'+\'${cat.id}\')" style="color:${cat.color};border-color:${cat.color}44">↺</button>
+        <button class="btn btn-xs" onclick="event.stopPropagation();addSpezialItem('${cat.id}')" style="border-color:${cat.color};color:${cat.color}">+ Zutat</button>
+      </div>
+      <div class="sub-sec-body${open?' open':''}">
+        <div class="igh" style="margin-top:0"><div>Zutat</div><div>Menge / 6</div><div>Einh.</div><div>Preis / kg</div><div>Pkg.</div><div>€ / 6</div><div></div></div>
+        <div id="scat-${cat.id}"></div>
+      </div>
+    `;
+    el.appendChild(div);
+    renderSpezialCatItems(cat);
+  });
+}
+function renderSpezialCatItems(cat){
+  const el=document.getElementById('scat-'+cat.id);if(!el)return;
+  el.innerHTML='';
+  cat.items.forEach(ingr=>{
+    const c6=(ingr.price*ingr.qty/1000);
+    const d=document.createElement('div');d.className='ig';
+    d.innerHTML=`
+      <input type="text" value="${ingr.name}" onchange="upSp('${cat.id}','${ingr.id}','name',this.value)">
+      <input type="number" value="${ingr.qty}" min="0" step="5" onchange="upSp('${cat.id}','${ingr.id}','qty',+this.value)">
+      <select onchange="upSp('${cat.id}','${ingr.id}','unit',this.value)">
+        <option ${ingr.unit==='g'?'selected':''}>g</option>
+        <option ${ingr.unit==='ml'?'selected':''}>ml</option>
+        <option ${ingr.unit==='Stk.'?'selected':''}>Stk.</option>
+      </select>
+      <input type="number" value="${ingr.price}" min="0" step="0.01" onchange="upSp('${cat.id}','${ingr.id}','price',+this.value)">
+      <input type="number" value="${ingr.pkg}" min="1" step="1" onchange="upSp('${cat.id}','${ingr.id}','pkg',+this.value)">
+      <div style="text-align:right;font-size:13px;font-weight:600">${c6.toFixed(2).replace('.',',')} €</div>
+      <button style="width:28px;height:28px;border:1px solid #f0c0c0;border-radius:var(--rsm);background:#fff;cursor:pointer;color:#a02020;font-size:18px;display:flex;align-items:center;justify-content:center" onclick="rmSp('${cat.id}','${ingr.id}')">×</button>
+    `;
+    el.appendChild(d);
+  });
+}
+function upSp(catId,id,f,v){const c=S.spezialCats.find(x=>x.id===catId);if(!c)return;const i=c.items.find(x=>x.id===id);if(i){i[f]=v;renderSpezialCatItems(c);renderBP();renderFP();calcAll();}}
+function rmSp(catId,id){const c=S.spezialCats.find(x=>x.id===catId);if(c){c.items=c.items.filter(x=>x.id!==id);renderSpezialCatItems(c);renderBP();renderFP();calcAll();}}
+function addSpezialItem(catId){const c=S.spezialCats.find(x=>x.id===catId);if(c){c.items.push({id:uid(),name:'',qty:100,unit:'g',pkg:500,price:0});subOpen[catId]=true;renderSpezialCats();}}
+
+// ═══ TOPPING CATS ═══
+function renderToppingCats(){
+  const el=document.getElementById('topping-cats');el.innerHTML='';
+  S.toppingCats.forEach(cat=>{
+    const open=isSubOpen('t_'+cat.id,false);
+    const div=document.createElement('div');div.className='sub-section';
+    div.style.borderLeft=`3px solid ${cat.color}`;
+    div.innerHTML=`
+      <div class="sub-sec-hdr" onclick="toggleTopSub('${cat.id}',false)">
+        <span class="cat-caret${open?' open':''}" style="color:${cat.color}">▶</span>
+        <span style="font-size:13px;font-weight:600;color:${cat.color};flex:1">${cat.name}</span>
+        <span style="font-size:11px;color:var(--text3);margin-right:6px">${cat.items.length} Toppings</span>
+        <button class="btn btn-xs" onclick="event.stopPropagation();addToppingItem('${cat.id}')" style="border-color:${cat.color};color:${cat.color}">+ Topping</button>
+      </div>
+      <div class="sub-sec-body${open?' open':''}">
+        <div class="igh" style="margin-top:0"><div>Topping</div><div>Menge / 6</div><div>Einh.</div><div>Preis / kg</div><div>Pkg.</div><div>€ / 6</div><div></div></div>
+        <div id="tcat-${cat.id}"></div>
+      </div>
+    `;
+    el.appendChild(div);
+    renderToppingCatItems(cat);
+  });
+}
+function renderToppingCatItems(cat){
+  const el=document.getElementById('tcat-'+cat.id);if(!el)return;
+  el.innerHTML='';
+  cat.items.forEach(ingr=>{
+    const c6=(ingr.price*ingr.qty/1000);
+    const d=document.createElement('div');d.className='ig';
+    d.innerHTML=`
+      <input type="text" value="${ingr.name}" onchange="upTp('${cat.id}','${ingr.id}','name',this.value)">
+      <input type="number" value="${ingr.qty}" min="0" step="1" onchange="upTp('${cat.id}','${ingr.id}','qty',+this.value)">
+      <select onchange="upTp('${cat.id}','${ingr.id}','unit',this.value)">
+        <option ${ingr.unit==='ml'?'selected':''}>ml</option>
+        <option ${ingr.unit==='g'?'selected':''}>g</option>
+        <option ${ingr.unit==='Stk.'?'selected':''}>Stk.</option>
+      </select>
+      <input type="number" value="${ingr.price}" min="0" step="0.01" onchange="upTp('${cat.id}','${ingr.id}','price',+this.value)">
+      <input type="number" value="${ingr.pkg}" min="1" step="1" onchange="upTp('${cat.id}','${ingr.id}','pkg',+this.value)">
+      <div style="text-align:right;font-size:13px;font-weight:600">${c6.toFixed(2).replace('.',',')} €</div>
+      <button style="width:28px;height:28px;border:1px solid #f0c0c0;border-radius:var(--rsm);background:#fff;cursor:pointer;color:#a02020;font-size:18px;display:flex;align-items:center;justify-content:center" onclick="rmTp('${cat.id}','${ingr.id}')">×</button>
+    `;
+    el.appendChild(d);
+  });
+}
+function upTp(catId,id,f,v){const c=S.toppingCats.find(x=>x.id===catId);if(!c)return;const i=c.items.find(x=>x.id===id);if(i){i[f]=v;renderToppingCatItems(c);calcAll();}}
+function rmTp(catId,id){const c=S.toppingCats.find(x=>x.id===catId);if(c){c.items=c.items.filter(x=>x.id!==id);renderToppingCatItems(c);renderFP();calcAll();}}
+function addToppingItem(catId){const c=S.toppingCats.find(x=>x.id===catId);if(c){c.items.push({id:uid(),name:'',qty:10,unit:'ml',pkg:200,price:0});subOpen['t_'+catId]=true;renderToppingCats();}}
+
+// ═══ BASIS PIZZEN ═══
+function renderBP(){
+  resolvePresets();
+  const el=document.getElementById('bp-list');el.innerHTML='';
+  S.basispizzen.forEach(bp=>{
+    const tc=teigCPP(),bc=bpCPP(bp),tot=tc+bc;
+    const div=document.createElement('div');div.className='pizza-card';
+    div.innerHTML=`
+      <div class="pizza-card-header" onclick="this.nextElementSibling.classList.toggle('open')">
+        <input class="pname" type="text" value="${bp.name}" onclick="event.stopPropagation()" onchange="S.basispizzen.find(x=>x.id==='${bp.id}').name=this.value">
+        <span class="badge bg-gray">Teig: ${fmt(tc)}</span>
+        <span class="badge bg-green">Basis: ${fmt(bc)}</span>
+        <span class="badge bg-blue">EK: ${fmt(tot)}</span>
+        ${bp.custom?`<button class="btn btn-xs btn-danger" style="margin-left:auto" onclick="event.stopPropagation();rmBP('${bp.id}')">Entfernen</button>`:'<div style="flex:1"></div>'}
+        <span style="font-size:12px;color:var(--text3)">▾</span>
+      </div>
+      <div class="pizza-card-body open">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <div class="lbl">Basis-Zutaten</div>
+            <div class="cg" id="bchips-${bp.id}"></div>
+          </div>
+          <div>
+            <div class="lbl">Spezial-Zutaten (Menge / 6 Pizzen)</div>
+            <div id="bsp-${bp.id}"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    el.appendChild(div);
+    // basis chips
+    const bel=div.querySelector('#bchips-'+bp.id);
+    S.basis.forEach(i=>{
+      const s=(bp.selectedBasis||[]).includes(i.id);
+      const c=document.createElement('span');c.className='chip'+(s?' sel':'');c.textContent=i.name;
+      c.onclick=()=>{if((bp.selectedBasis||[]).includes(i.id))bp.selectedBasis=bp.selectedBasis.filter(x=>x!==i.id);else{if(!bp.selectedBasis)bp.selectedBasis=[];bp.selectedBasis.push(i.id);}renderBP();renderFP();calcAll();};
+      bel.appendChild(c);
+    });
+    // spezial grouped by category
+    const bspEl=div.querySelector('#bsp-'+bp.id);
+    S.spezialCats.forEach(cat=>{
+      const catKey='bpsp_'+bp.id+'_'+cat.id;
+      const open=isSubOpen(catKey,false);
+      const selCount=cat.items.filter(i=>(bp.selectedSpezial||[]).some(e=>e.id===i.id)).length;
+      const hdr=document.createElement('div');
+      hdr.className='cat-header';
+      hdr.innerHTML=`
+        <span class="cat-caret${open?' open':''}" style="color:${cat.color}">▶</span>
+        <span style="font-size:11px;font-weight:600;color:${cat.color}">${cat.name}</span>
+        ${selCount?`<span style="font-size:10px;background:${cat.color};color:#fff;border-radius:10px;padding:1px 6px">${selCount}</span>`:''}
+      `;
+      hdr.onclick=()=>{subOpen[catKey]=!isSubOpen(catKey,false);renderBP();};
+      bspEl.appendChild(hdr);
+      if(open){
+        const cg=document.createElement('div');cg.className='cg cat-chips';
+        cat.items.forEach(i=>{
+          const entry=(bp.selectedSpezial||[]).find(e=>e.id===i.id);const sel=!!entry;
+          const c=document.createElement('span');c.className='chip'+(sel?' sel':'');
+          if(!sel){c.style.borderColor=cat.color+'66';c.style.color=cat.color;}
+          if(sel){
+            c.innerHTML=`${i.name} <input type="number" value="${entry.qty}" min="0" step="5" style="width:44px;display:inline-block;margin-left:3px;font-size:11px;padding:1px 4px;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.5);border-radius:3px;color:inherit;text-align:right" onclick="event.stopPropagation()" onchange="bpSpQty('${bp.id}','${i.id}',+this.value)"> g`;
+          } else {
+            c.textContent=i.name;
+          }
+          c.onclick=function(e){if(e.target.tagName==='INPUT')return;if(!bp.selectedSpezial)bp.selectedSpezial=[];const idx=bp.selectedSpezial.findIndex(x=>x.id===i.id);if(idx>=0)bp.selectedSpezial.splice(idx,1);else bp.selectedSpezial.push({id:i.id,qty:i.qty});renderBP();renderFP();calcAll();};
+          cg.appendChild(c);
+        });
+        bspEl.appendChild(cg);
+      }
+    });
+  });
+}
+function bpSpQty(bpId,iId,q){const bp=S.basispizzen.find(x=>x.id===bpId);if(!bp)return;const e=(bp.selectedSpezial||[]).find(x=>x.id===iId);if(e){e.qty=q;renderBP();calcAll();}}
+function addBasisPizza(){S.basispizzen.push({id:uid(),name:'Neue Basis',custom:true,selectedBasis:[],selectedSpezial:[]});renderBP();}
+function rmBP(id){S.basispizzen=S.basispizzen.filter(x=>x.id!==id);renderBP();}
+
+// ═══ FINALE PIZZEN ═══
+// collapse state: fpId|sp|catId or fpId|tp|catId
+const fpCollState={};
+function fpCollKey(fpId,type,catId){return fpId+'|'+type+'|'+catId}
+function isFPOpen(fpId,type,catId,def){const k=fpCollKey(fpId,type,catId);return k in fpCollState?fpCollState[k]:def;}
+function toggleFPCat(fpId,type,catId,def){fpCollState[fpCollKey(fpId,type,catId)]=!isFPOpen(fpId,type,catId,def);renderFP();}
+
+function renderFP(){
+  const el=document.getElementById('fp-list');
+  const emptyEl=document.getElementById('fp-empty');
+  emptyEl.style.display=S.finalpizzen.length?'none':'block';
+  el.innerHTML='';
+  S.finalpizzen.forEach(fp=>{
+    const ek=fpEK(fp);
+    const open=fp._open!==false;
+    const bpOpts=S.basispizzen.map(b=>`<option value="${b.id}" ${fp.basisId===b.id?'selected':''}>${b.name} (${fmt(teigCPP()+bpCPP(b))})</option>`).join('');
+    const div=document.createElement('div');div.className='pizza-card';
+    // count selections for badges
+    const spCount=(fp.spezialIds||[]).length;
+    const tpCount=(fp.toppingIds||[]).length;
+    div.innerHTML=`
+      <div class="pizza-card-header" onclick="toggleFP('${fp.id}')">
+        <input class="pname" type="text" value="${fp.name}" onclick="event.stopPropagation()" onchange="fp_f('${fp.id}','name',this.value);renderFP()">
+        <span class="badge bg-blue">EK: ${fmt(ek)}</span>
+        ${spCount?`<span class="badge" style="background:#fde8e8;color:#7c2d12">${spCount} Spezial</span>`:''}
+        ${tpCount?`<span class="badge" style="background:var(--purple-light);color:var(--purple)">${tpCount} Toppings</span>`:''}
+        <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();rmFP('${fp.id}')" style="margin-left:auto">Entfernen</button>
+        <span style="font-size:12px;color:var(--text3)">${open?'▴':'▾'}</span>
+      </div>
+      <div class="pizza-card-body${open?' open':''}">
+        <div style="display:grid;grid-template-columns:200px 1fr 1fr;gap:16px;align-items:start">
+          <div>
+            <div class="lbl">Basis</div>
+            <select onchange="fp_f('${fp.id}','basisId',this.value);renderFP();calcAll()">
+              <option value="">— keine Basis —</option>${bpOpts}
+            </select>
+          </div>
+          <div>
+            <div class="lbl">Spezial-Zutaten</div>
+            <div id="fpsp-${fp.id}"></div>
+          </div>
+          <div>
+            <div class="lbl" style="color:var(--purple)">Toppings</div>
+            <div id="fpt-${fp.id}"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    // store fp ref on element for onclick
+    div.querySelector('.pizza-card-header').addEventListener('click',function(){},false);
+    el.appendChild(div);
+
+    // spezial grouped, open by default
+    const spEl=div.querySelector('#fpsp-'+fp.id);
+    S.spezialCats.forEach(cat=>{
+      const selInCat=cat.items.filter(i=>(fp.spezialIds||[]).includes(i.id)).length;
+      const catOpen=isFPOpen(fp.id,'sp',cat.id,false);
+      const hdr=document.createElement('div');hdr.className='cat-header';
+      hdr.innerHTML=`
+        <span class="cat-caret${catOpen?' open':''}" style="color:${cat.color}">▶</span>
+        <span style="font-size:11px;font-weight:600;color:${cat.color}">${cat.name}</span>
+        ${selInCat?`<span style="font-size:10px;background:${cat.color};color:#fff;border-radius:10px;padding:1px 6px">${selInCat}</span>`:''}
+      `;
+      hdr.onclick=()=>toggleFPCat(fp.id,'sp',cat.id,false);
+      spEl.appendChild(hdr);
+      if(catOpen){
+        const cg=document.createElement('div');cg.className='cg cat-chips';
+        cat.items.forEach(i=>{
+          const sel=(fp.spezialIds||[]).includes(i.id);
+          const c=document.createElement('span');c.className='chip'+(sel?' sel':'');
+          if(!sel){c.style.borderColor=cat.color+'66';c.style.color=cat.color;}
+          c.textContent=i.name+' (+'+fmt(cpp(i))+')';
+          c.onclick=()=>{const idx=(fp.spezialIds||[]).indexOf(i.id);if(idx>=0)fp.spezialIds.splice(idx,1);else{if(!fp.spezialIds)fp.spezialIds=[];fp.spezialIds.push(i.id);}renderFP();calcAll();};
+          cg.appendChild(c);
+        });
+        spEl.appendChild(cg);
+      }
+    });
+
+    // toppings grouped, collapsed by default
+    const tpEl=div.querySelector('#fpt-'+fp.id);
+    S.toppingCats.forEach(cat=>{
+      if(!cat.items.length)return;
+      const selInCat=cat.items.filter(i=>(fp.toppingIds||[]).includes(i.id)).length;
+      const catOpen=isFPOpen(fp.id,'tp',cat.id,false);
+      const hdr=document.createElement('div');hdr.className='cat-header';
+      hdr.innerHTML=`
+        <span class="cat-caret${catOpen?' open':''}" style="color:${cat.color}">▶</span>
+        <span style="font-size:11px;font-weight:600;color:${cat.color}">${cat.name}</span>
+        ${selInCat?`<span style="font-size:10px;background:${cat.color};color:#fff;border-radius:10px;padding:1px 6px">${selInCat}</span>`:''}
+      `;
+      hdr.onclick=()=>toggleFPCat(fp.id,'tp',cat.id,false);
+      tpEl.appendChild(hdr);
+      if(catOpen){
+        const cg=document.createElement('div');cg.className='cg cat-chips';
+        cat.items.forEach(i=>{
+          const sel=(fp.toppingIds||[]).includes(i.id);
+          const c=document.createElement('span');c.className='chip'+(sel?' tsel':'');
+          if(!sel){c.style.borderColor=cat.color+'66';c.style.color=cat.color;}
+          c.textContent=i.name;
+          c.onclick=()=>{const idx=(fp.toppingIds||[]).indexOf(i.id);if(idx>=0)fp.toppingIds.splice(idx,1);else{if(!fp.toppingIds)fp.toppingIds=[];fp.toppingIds.push(i.id);}renderFP();calcAll();};
+          cg.appendChild(c);
+        });
+        tpEl.appendChild(cg);
+      }
+    });
+  });
+  renderProfitRows();calcAll();
+}
+function toggleFP(id){const fp=S.finalpizzen.find(x=>x.id===id);if(fp){fp._open=!fp._open;renderFP();}}
+function fp_f(id,f,v){const fp=S.finalpizzen.find(x=>x.id===id);if(fp)fp[f]=v;}
+function addFP(){
+  S.finalpizzen.push({id:uid(),name:'Neue Pizza',basisId:'',spezialIds:[],toppingIds:[],_open:true,
+    menge:0,preisStueck:4,preisGanz:12,margeStueck:2.5,margeGanz:3});
+  renderFP();
+}
+function rmFP(id){S.finalpizzen=S.finalpizzen.filter(x=>x.id!==id);renderFP();}
+
+// ═══ MODE & DEFAULTS ═══
+function setMode(m){
+  mode=m;
+  ['manual','marge'].forEach(x=>document.getElementById('tab-'+x).className='mtab'+(m===x?' act':''));
+  const isM=m==='manual';
+  document.getElementById('hdr-stueck').textContent=isM?'Stückpreis':'Marge Stück';
+  document.getElementById('hdr-ganz').textContent=isM?'Ganzpreis':'Marge Ganz';
+  document.getElementById('marge-defaults-bar').style.display=isM?'none':'flex';
+  document.getElementById('manual-defaults-bar').style.display=isM?'flex':'none';
+  renderProfitRows();calcAll();
+}
+function applyDefaultMarges(){
+  const ms=parseFloat(document.getElementById('def-marge-stueck').value)||2.5;
+  const mg=parseFloat(document.getElementById('def-marge-ganz').value)||3;
+  S.finalpizzen.forEach(fp=>{fp.margeStueck=ms;fp.margeGanz=mg;});
+  renderProfitRows();calcAll();
+}
+function applyDefaultPrices(){
+  const ps=parseFloat(document.getElementById('def-price-stueck').value)||4;
+  const pg=parseFloat(document.getElementById('def-price-ganz').value)||12;
+  S.finalpizzen.forEach(fp=>{fp.preisStueck=ps;fp.preisGanz=pg;});
+  renderProfitRows();calcAll();
+}
+function adjStuecke(d){
+  stueckeProPizza=Math.max(2,Math.min(12,stueckeProPizza+d));
+  document.getElementById('out-stuecke').textContent=stueckeProPizza;
+  const f={2:'½',3:'⅓',4:'¼',6:'⅙',8:'⅛'};
+  document.getElementById('stueck-frac').textContent='= '+(f[stueckeProPizza]||'1/'+stueckeProPizza)+' Pizza';
+  calcAll();
+}
+
+function renderProfitRows(){
+  const el=document.getElementById('profit-rows');el.innerHTML='';
+  S.finalpizzen.forEach(fp=>{
+    const ek=fpEK(fp);
+    // In marge mode: show computed prices (rounded up to 0.1€)
+    const margeEkAdj=document.getElementById('tog-mwst')&&document.getElementById('tog-mwst').checked?ek/1.07:ek;
+    const computedStueck=fmtRound1((margeEkAdj/stueckeProPizza)*fp.margeStueck);
+    const computedGanz=fmtRound1(margeEkAdj*fp.margeGanz);
+
+    const sField=mode==='manual'
+      ?`<div style="display:flex;align-items:center;gap:3px;justify-content:flex-end"><input type="number" value="${fp.preisStueck}" min="0" step="0.5" style="width:70px" onchange="fp_f('${fp.id}','preisStueck',+this.value);calcAll()"><span style="font-size:11px;color:var(--text3)">€</span></div>`
+      :`<div style="text-align:right"><div style="display:flex;align-items:center;gap:3px;justify-content:flex-end"><input type="number" value="${fp.margeStueck}" min="1" step="0.1" style="width:60px" onchange="fp_f('${fp.id}','margeStueck',+this.value);calcAll()"><span style="font-size:11px;color:var(--text3)">×</span></div><div style="font-size:11px;color:var(--text3);margin-top:2px">→ ${computedStueck}</div></div>`;
+    const gField=mode==='manual'
+      ?`<div style="display:flex;align-items:center;gap:3px;justify-content:flex-end"><input type="number" value="${fp.preisGanz}" min="0" step="0.5" style="width:70px" onchange="fp_f('${fp.id}','preisGanz',+this.value);calcAll()"><span style="font-size:11px;color:var(--text3)">€</span></div>`
+      :`<div style="text-align:right"><div style="display:flex;align-items:center;gap:3px;justify-content:flex-end"><input type="number" value="${fp.margeGanz}" min="1" step="0.1" style="width:60px" onchange="fp_f('${fp.id}','margeGanz',+this.value);calcAll()"><span style="font-size:11px;color:var(--text3)">×</span></div><div style="font-size:11px;color:var(--text3);margin-top:2px">→ ${computedGanz}</div></div>`;
+
+    const row=document.createElement('div');row.className='prow';row.id='pr-'+fp.id;
+    row.innerHTML=`
+      <div><div style="font-size:13px;font-weight:500">${fp.name}</div><div style="font-size:11px;color:var(--text3)">EK: ${fmt(ek)}</div></div>
+      <div style="display:flex;align-items:center;gap:4px;justify-content:flex-end">
+        <button class="adj-btn" onclick="adjM('${fp.id}',-6)">−</button>
+        <span id="mn-${fp.id}" style="font-size:13px;font-weight:700;min-width:26px;text-align:center">${fp.menge}</span>
+        <button class="adj-btn" onclick="adjM('${fp.id}',6)">+</button>
+      </div>
+      ${sField}${gField}
+      <div id="rev-${fp.id}" style="font-weight:500">–</div>
+      <div id="cost-${fp.id}" style="color:#a02020">–</div>
+      <div id="don-${fp.id}" style="font-weight:700;color:var(--blue)">–</div>
+      <div id="marg-${fp.id}" style="color:var(--text2)">–</div>
+    `;
+    el.appendChild(row);
+  });
+}
+function adjM(id,d){
+  const fp=S.finalpizzen.find(x=>x.id===id);
+  if(fp){fp.menge=Math.max(0,fp.menge+d);const e=document.getElementById('mn-'+id);if(e)e.textContent=fp.menge;calcAll();}
+}
+
+function updateMwstInfo(){
+  const on=document.getElementById('tog-mwst').checked;
+  const el=document.getElementById('mwst-info');
+  el.style.display=on?'block':'none';
+  if(on)el.innerHTML='<strong>MwSt. aktiv:</strong> Netto-EK = EK ÷ 1,07 (Vorsteuererstattung 7%). Netto-VK = VK ÷ 1,07 (7% MwSt. Außer-Haus). Gewinn = Netto-VK − Netto-EK.';
+}
+
+function calcAll(){
+  const stueckPct=parseInt(document.getElementById('sl-stueck').value)/100;
+  const mwst=document.getElementById('tog-mwst').checked;
+  document.getElementById('out-stueckpct').textContent=Math.round(stueckPct*100)+' %';
+  let totRev=0,totCost=0,totDon=0;
+
+  S.finalpizzen.forEach(fp=>{
+    const ekRaw=fpEK(fp),ek=mwst?ekRaw/1.07:ekRaw,n=fp.menge;
+    if(!n){['rev','cost','don','marg'].forEach(p=>{const e=document.getElementById(p+'-'+fp.id);if(e)e.textContent='–';});return;}
+    const nS=Math.round(n*stueckPct),nG=n-nS;
+    let vkS,vkG;
+    if(mode==='manual'){vkS=fp.preisStueck;vkG=fp.preisGanz;}
+    else{
+      // round up to 0.1€
+      vkS=Math.ceil((ek/stueckeProPizza)*fp.margeStueck*10)/10;
+      vkG=Math.ceil(ek*fp.margeGanz*10)/10;
+    }
+    const vkSn=mwst?vkS/1.07:vkS,vkGn=mwst?vkG/1.07:vkG;
+    const rev=nS*stueckeProPizza*vkSn+nG*vkGn;
+    const cost=n*ek;
+    const don=nS*(vkSn*stueckeProPizza-ek)+nG*(vkGn-ek);
+    const marge=rev>0?Math.round(don/rev*100):0;
+    totRev+=rev;totCost+=cost;totDon+=don;
+    const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+    s('rev-'+fp.id,fmt(rev));s('cost-'+fp.id,fmt(cost));s('don-'+fp.id,fmt(don));s('marg-'+fp.id,marge+' %');
+  });
+
+  const totM=totRev>0?Math.round(totDon/totRev*100):0;
+  document.getElementById('profit-summary').innerHTML=`
+    <div class="card"><div class="card-label">Einnahmen</div><div class="card-value green">${fmt(totRev)}</div>${mwst?'<div class="card-sub">Netto (nach 7% MwSt.)</div>':''}</div>
+    <div class="card"><div class="card-label">EK-Kosten</div><div class="card-value red">${fmt(totCost)}</div>${mwst?'<div class="card-sub">Netto (nach Vorsteuer)</div>':''}</div>
+    <div class="card"><div class="card-label">Gewinn</div><div class="card-value blue">${fmt(totDon)}</div></div>
+    <div class="card"><div class="card-label">Gesamtmarge</div><div class="card-value">${totM} %</div></div>
+  `;
+  renderEK();
+}
+
+function renderEK(){
+  const agg={};
+  const SKIP_NAMES=['wasser','water'];
+  function add(ingr,n6,customQty){
+    if(SKIP_NAMES.some(s=>ingr.name.toLowerCase().includes(s)))return;
+    const q=customQty!==undefined?customQty:ingr.qty;
+    if(!agg[ingr.id])agg[ingr.id]={name:ingr.name,totalQ:0,pkg:ingr.pkg,price:ingr.price,unit:ingr.unit};
+    agg[ingr.id].totalQ+=q*n6;
+  }
+  const total=S.finalpizzen.reduce((s,fp)=>s+fp.menge,0);
+  const empty=document.getElementById('ek-empty');
+  if(!total){document.getElementById('ek-body').innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  S.finalpizzen.forEach(fp=>{
+    if(!fp.menge)return;
+    const n6=Math.ceil(fp.menge/6);
+    S.teig.forEach(i=>add(i,n6));
+    if(fp.basisId){const bp=S.basispizzen.find(b=>b.id===fp.basisId);if(bp){S.basis.filter(i=>(bp.selectedBasis||[]).includes(i.id)).forEach(i=>add(i,n6));(bp.selectedSpezial||[]).forEach(e=>{const i=allSpezial().find(x=>x.id===e.id);if(i)add(i,n6,e.qty);});}}
+    (fp.spezialIds||[]).forEach(id=>{const i=allSpezial().find(x=>x.id===id);if(i)add(i,n6);});
+    (fp.toppingIds||[]).forEach(id=>{const i=allToppings().find(x=>x.id===id);if(i)add(i,n6);});
+  });
+  const tbody=document.getElementById('ek-body');tbody.innerHTML='';
+  Object.values(agg).forEach(item=>{
+    const pkgs=Math.ceil(item.totalQ/item.pkg);
+    const cost=item.price*item.totalQ/1000;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:500">${item.name}</td><td>${Math.round(item.totalQ)} ${item.unit}</td><td>${item.pkg} ${item.unit}</td><td>${pkgs}</td><td>${fmt(cost)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ═══ INIT ═══
+['teig','basis'].forEach(s=>renderIngr(s));
+renderSpezialCats();
+renderToppingCats();
+resolvePresets();
+resolvePresetNames();
+renderBP();
+renderFP();
+setMode('manual');
+calcAll();
+</script>
+</body>
+</html>
